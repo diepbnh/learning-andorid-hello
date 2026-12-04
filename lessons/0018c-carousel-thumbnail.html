@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Bài 18c · Carousel có thumbnail</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/lesson-style.css">
+<style>
+  /* thumbnail row in the mockup */
+  .m-thumbs { display: flex; gap: 5px; margin-top: 8px; }
+  .m-thumbs img { flex: 1; min-width: 0; height: 38px; object-fit: cover; border-radius: 6px; box-sizing: border-box;
+    border: 2px solid transparent; opacity: 0.5; cursor: pointer; transition: opacity 0.25s, border-color 0.25s; }
+  .m-thumbs img.on { border-color: var(--app-primary); opacity: 1; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">Bài 18c / Thêm theo yêu cầu · <a href="../reference/lo-trinh-ui.html">Lộ trình</a></div>
+  <h1>Carousel có thumbnail: bấm ảnh nhỏ, ảnh lớn đổi theo</h1>
+
+  <div class="callout">
+  <p>Bài này nối tiếp <strong>Bài 18b</strong>. Thay hàng chấm bằng <strong>hàng ảnh nhỏ (thumbnail)</strong>, giống
+  trang xem sản phẩm ở các web bán hàng. Hai chiều phải luôn khớp nhau:</p>
+  <ul>
+    <li><strong>Vuốt ảnh lớn</strong> như Slider 1: thumbnail của ảnh đang xem sáng lên và có viền.</li>
+    <li><strong>Bấm một thumbnail</strong>: ảnh lớn trượt tới đúng ảnh đó.</li>
+  </ul>
+  <p>Viết thêm hàm <code>Carousel4()</code> trong <code>CarouselPage.kt</code>, gọi bên dưới
+  <code>Carousel3()</code>. Không cần route hay trang mới.</p>
+  </div>
+
+  <h2>Kết quả mong đợi</h2>
+  <p>Dưới "Slider 3" có thêm khối <strong>Slider 4</strong>: ảnh lớn cao 180dp, bên dưới là 4 thumbnail chia đều chiều
+  ngang. Mockup <strong>bấm và vuốt được</strong>: bấm thumbnail, hoặc kéo chuột trên ảnh lớn sang trái/phải.</p>
+
+  <div class="mockup-row">
+    <figure class="mockup">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></span><span class="t">Carousel</span><span class="m-ib"></span></div>
+        <div class="m-scroll">
+          <div class="m-sec">Slider 3</div>
+          <div class="m-carousel peek" data-static="1"><div class="m-track">
+            <div class="m-slide"><div class="m-tip"><b>Tip 1</b><span>Content 1</span></div></div>
+            <div class="m-slide"><div class="m-tip"><b>Tip 2</b><span>Content 2</span></div></div>
+          </div></div>
+          <div class="m-sec">Slider 4</div>
+          <div class="m-carousel thumb-carousel"><div class="m-track">
+            <div class="m-slide"><img src="../app/src/main/res/drawable/car01.jpeg" alt=""></div>
+            <div class="m-slide"><img src="../app/src/main/res/drawable/car02.webp" alt=""></div>
+            <div class="m-slide"><img src="../app/src/main/res/drawable/car03.png" alt=""></div>
+            <div class="m-slide"><img src="../app/src/main/res/drawable/car04.jpg" alt=""></div>
+          </div></div>
+          <div class="m-thumbs">
+            <img src="../app/src/main/res/drawable/car01.jpeg" alt="">
+            <img src="../app/src/main/res/drawable/car02.webp" alt="">
+            <img src="../app/src/main/res/drawable/car03.png" alt="">
+            <img src="../app/src/main/res/drawable/car04.jpg" alt="">
+          </div>
+        </div>
+        <div class="m-home-indicator"></div>
+      </div>
+      <figcaption>Light Mode</figcaption>
+    </figure>
+    <figure class="mockup dark">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></span><span class="t">Carousel</span><span class="m-ib"></span></div>
+        <div class="m-scroll">
+          <div class="m-sec">Slider 3</div>
+          <div class="m-carousel peek" data-static="1"><div class="m-track">
+            <div class="m-slide"><div class="m-tip"><b>Tip 1</b><span>Content 1</span></div></div>
+            <div class="m-slide"><div class="m-tip"><b>Tip 2</b><span>Content 2</span></div></div>
+          </div></div>
+          <div class="m-sec">Slider 4</div>
+          <div class="m-carousel thumb-carousel"><div class="m-track">
+            <div class="m-slide"><img src="../app/src/main/res/drawable/car01.jpeg" alt=""></div>
+            <div class="m-slide"><img src="../app/src/main/res/drawable/car02.webp" alt=""></div>
+            <div class="m-slide"><img src="../app/src/main/res/drawable/car03.png" alt=""></div>
+            <div class="m-slide"><img src="../app/src/main/res/drawable/car04.jpg" alt=""></div>
+          </div></div>
+          <div class="m-thumbs">
+            <img src="../app/src/main/res/drawable/car01.jpeg" alt="">
+            <img src="../app/src/main/res/drawable/car02.webp" alt="">
+            <img src="../app/src/main/res/drawable/car03.png" alt="">
+            <img src="../app/src/main/res/drawable/car04.jpg" alt="">
+          </div>
+        </div>
+        <div class="m-home-indicator"></div>
+      </div>
+      <figcaption>Dark Mode</figcaption>
+    </figure>
+  </div>
+  <p class="mockup-note">Chú ý khi so sánh: ảnh lớn rộng hết, cao 180dp, bo góc 16dp, không ló hai bên. Thumbnail cao
+  56dp, bo góc 8dp, cách nhau 8dp, cách ảnh lớn 12dp, 4 cái chia đều chiều ngang. Thumbnail đang chọn: rõ 100%, viền
+  2dp <code>colors.primary</code>. Các thumbnail còn lại: mờ 50%, không viền. <strong>Không có hàng chấm</strong>, vì
+  hàng thumbnail đã cho biết đang ở ảnh nào.</p>
+
+  <h2>1. So với web</h2>
+  <pre><code>&lt;!-- web: Swiper + thumbs --&gt;
+&lt;img class="big" :src="cars[current]"&gt;
+&lt;img v-for="(car, i) in cars" :src="car"
+     :class="{ active: i === current }"
+     @click="current = i"&gt;</code></pre>
+  <p>Ý tưởng giống hệt: <strong>một biến chung</strong> cho biết đang ở ảnh nào. Trên web là <code>current</code>,
+  trong Compose là <code>pagerState.currentPage</code>. Ảnh lớn và thumbnail cùng đọc biến đó nên luôn khớp nhau.</p>
+
+  <h2>2. Những điều mới</h2>
+  <table>
+    <tr><th>Thứ mới</th><th>Dùng để</th></tr>
+    <tr><td><code>Modifier.clickable { }</code> trên <code>Image</code></td><td>bấm vào ảnh (đã gặp với chấm ở thử thách 18b)</td></tr>
+    <tr><td><code>scope.launch { pagerState.animateScrollToPage(index) }</code></td><td>bảo pager trượt tới trang <code>index</code></td></tr>
+    <tr><td><code>Modifier.border(2.dp, color, shape)</code></td><td>viền quanh thumbnail đang chọn</td></tr>
+    <tr><td><code>Modifier.alpha(0.5f)</code></td><td>làm mờ thumbnail chưa chọn (giống CSS <code>opacity</code>)</td></tr>
+    <tr><td><code>Modifier.weight(1f)</code> trong <code>Row</code></td><td>4 thumbnail chia đều chiều ngang (giống CSS <code>flex: 1</code>)</td></tr>
+  </table>
+
+  <h2>3. Làm từng bước</h2>
+
+  <p><strong>B1. Ảnh lớn.</strong> Tạo hàm <code>Carousel4()</code>, chép phần pager của <code>Carousel1</code>
+  (không lặp vô tận, chưa cần tự chạy). Thêm luôn <code>scope</code> vì bước sau sẽ dùng:</p>
+  <pre><code>@Composable
+private fun Carousel4() {
+    val cars = listOf(R.drawable.car01, R.drawable.car02, R.drawable.car03, R.drawable.car04)
+    val pagerState = rememberPagerState(pageCount = { cars.size })
+    val scope = rememberCoroutineScope() // needed to call animateScrollToPage from a click
+
+    // 1. big image
+    HorizontalPager(
+        state = pagerState,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(180.dp)
+            .clip(RoundedCornerShape(16.dp))
+    ) { page -&gt;
+        Image(
+            painter = painterResource(cars[page]),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+
+    // 2. thumbnails: B2
+}</code></pre>
+  <p>Trong <code>CarouselPage</code>, gọi nó dưới <code>Carousel3()</code>, kèm <code>Spacer</code> và
+  <code>Text("Slider 4")</code> như các khối trên.</p>
+
+  <p><strong>B2. Hàng thumbnail.</strong> Hàng chấm vẽ một <code>Box</code> cho mỗi trang. Hàng thumbnail làm y như
+  vậy, chỉ thay <code>Box</code> bằng một <code>Image</code> nhỏ:</p>
+  <pre><code>    // 2. thumbnails
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        repeat(cars.size) { index -&gt;
+            val isCurrent = index == pagerState.currentPage
+            Image(
+                painter = painterResource(cars[index]),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .weight(1f)                              // 4 thumbnails share the width
+                    .height(56.dp)
+                    .clip(RoundedCornerShape(8.dp))
+            )
+        }
+    }</code></pre>
+  <p>Chạy thử: vuốt ảnh lớn được, có 4 ảnh nhỏ bên dưới nhưng chưa biết đang ở ảnh nào.</p>
+
+  <p><strong>B3. Đánh dấu thumbnail đang chọn.</strong> Thêm 2 dòng vào cuối <code>modifier</code> của thumbnail:</p>
+  <pre><code>                    .border(
+                        2.dp,
+                        if (isCurrent) colors.primary else Color.Transparent, // border only on current
+                        RoundedCornerShape(8.dp)
+                    )
+                    .alpha(if (isCurrent) 1f else 0.5f)        // dim the others</code></pre>
+  <p>Vuốt ảnh lớn: thumbnail sáng và có viền đổi theo. Vì sao? <code>isCurrent</code> đọc
+  <code>pagerState.currentPage</code>, giống hệt hàng chấm.</p>
+  <p>Import mới: <code>androidx.compose.foundation.border</code>, <code>androidx.compose.ui.draw.alpha</code>,
+  <code>androidx.compose.ui.graphics.Color</code>.</p>
+
+  <p><strong>B4. Bấm thumbnail để nhảy ảnh.</strong> Thêm dòng cuối cùng vào <code>modifier</code>:</p>
+  <pre><code>                    .clickable {
+                        scope.launch { pagerState.animateScrollToPage(index) } // slide big image to this one
+                    }</code></pre>
+  <p>Vì sao cần <code>scope.launch</code>? <code>animateScrollToPage</code> là hiệu ứng chạy mất vài trăm mili giây,
+  nên phải chạy trong coroutine. Trong <code>LaunchedEffect</code> thì đã có sẵn coroutine, còn trong
+  <code>onClick</code> / <code>clickable</code> thì không, nên phải mượn <code>scope</code>. Giống hệt cách mở side menu:
+  <code>scope.launch { drawerState.open() }</code>. Import: <code>androidx.compose.foundation.clickable</code>.</p>
+
+  <div class="callout">
+  <p><strong>Thứ tự Modifier có ý nghĩa.</strong> <code>.clip</code> phải đứng trước <code>.border</code>: cắt ảnh bo góc
+  trước, rồi viền vẽ theo đúng góc bo đó. Đặt <code>.clickable</code> sau <code>.clip</code> thì hiệu ứng gợn sóng
+  khi bấm cũng bị bo góc theo, không lòi ra hình vuông.</p>
+  </div>
+
+  <p><strong>B5. Kiểm tra.</strong></p>
+  <ul>
+    <li>Vuốt ảnh lớn sang ảnh 3: thumbnail 3 sáng và có viền, 3 cái kia mờ.</li>
+    <li>Bấm thumbnail 1: ảnh lớn <strong>trượt</strong> về ảnh 1, không nhảy cái bụp.</li>
+    <li>Bấm thumbnail đang chọn: không có gì xảy ra, không lỗi.</li>
+    <li>Kiểm tra Light/Dark: viền dùng <code>colors.primary</code> nên tự đổi màu theo theme.</li>
+  </ul>
+
+  <div class="callout ask">
+  <p><strong>Thử thách (tuỳ chọn):</strong></p>
+  <ul>
+    <li><strong>Tự chạy.</strong> Chép <code>LaunchedEffect(pagerState.settledPage)</code> từ <code>Carousel1</code>.
+    Thử bấm thumbnail trong lúc nó đang tự chạy: đồng hồ 3 giây đếm lại từ đầu, vì <code>settledPage</code> đổi.</li>
+    <li><strong>Mờ dần mượt.</strong> Dùng <code>animateFloatAsState</code> (Bài 9) cho <code>alpha</code>:
+    <code>val thumbAlpha by animateFloatAsState(if (isCurrent) 1f else 0.5f)</code>, rồi
+    <code>.alpha(thumbAlpha)</code>.</li>
+    <li><strong>Nhiều ảnh (nâng cao).</strong> Khi có 8 ảnh trở lên, <code>weight(1f)</code> làm thumbnail quá nhỏ.
+    Đổi <code>Row</code> thành <code>LazyRow</code> cuộn ngang, mỗi thumbnail rộng cố định <code>width(72.dp)</code>
+    (bỏ <code>weight</code>), và để hàng thumbnail tự cuộn theo ảnh lớn:
+    <pre><code>val photos = cars + cars                          // 8 photos to test
+val thumbState = rememberLazyListState()
+
+LaunchedEffect(pagerState.currentPage) {
+    thumbState.animateScrollToItem(pagerState.currentPage) // keep current thumbnail visible
+}
+
+LazyRow(state = thumbState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    itemsIndexed(photos) { index, photo -&gt;
+        // same Image as B2–B4, but .width(72.dp) instead of .weight(1f)
+    }
+}</code></pre></li>
+  </ul>
+  <p>Báo "xong bài 18c" khi xong, mình sẽ xem lại code.</p>
+  </div>
+
+  <h2>4. Kiểm tra nhanh</h2>
+  <div class="quiz">
+    <div class="q">1. Vì sao vuốt ảnh lớn thì thumbnail tự đổi viền theo, dù bạn không viết code "khi vuốt thì…"?</div>
+    <div class="options">
+      <button class="opt" data-correct="true" data-feedback="Đúng: cả hai cùng đọc pagerState.currentPage. Biến đổi thì Compose vẽ lại mọi chỗ đọc nó.">Vì thumbnail đọc chung <code>pagerState.currentPage</code> với ảnh lớn</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: clickable chỉ chạy khi bấm vào thumbnail.">Vì có <code>.clickable</code></button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: B3 chưa có LaunchedEffect nào mà viền vẫn đổi.">Vì có <code>LaunchedEffect</code></button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">2. Trong <code>.clickable { }</code>, viết thẳng <code>pagerState.animateScrollToPage(index)</code> (không có <code>scope.launch</code>) thì sao?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: Android Studio báo đỏ, không build được.">Chạy bình thường</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: animateScrollToPage là hàm suspend (chạy mất thời gian), chỉ gọi được trong coroutine.">Báo đỏ: hàm suspend chỉ gọi được trong coroutine</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: nó không bị bỏ qua, mà không build được.">Bấm không có tác dụng</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">3. Trong <code>Row</code> có 4 thumbnail đều có <code>.weight(1f)</code>. Mỗi cái rộng bao nhiêu?</div>
+    <div class="options">
+      <button class="opt" data-correct="true" data-feedback="Đúng: chiều ngang còn lại (sau khi trừ 3 khoảng cách 8dp) chia đều 4 phần, giống flex: 1.">Bằng nhau, chia đều phần chiều ngang còn lại</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: weight không phải dp, nó là tỉ lệ chia.">1dp</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: weight chia phần còn lại, không quan tâm kích thước ảnh gốc.">Bằng kích thước ảnh gốc</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="callout source">
+  <p><strong>Đọc thêm (nguồn chính thức):</strong>
+  <a href="https://developer.android.com/develop/ui/compose/layouts/pager">Pager in Compose</a>: mục
+  "Scroll to a page" (<code>animateScrollToPage</code>) và "Add a page indicator".
+  <a href="https://developer.android.com/develop/ui/compose/modifiers">Compose modifiers</a>: vì sao thứ tự Modifier
+  có ý nghĩa.</p>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="0018b-carousel.html">← Bài 18b</a>
+    <a href="../reference/lo-trinh-ui.html">Lộ trình →</a>
+  </div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script>
+  // Mockup: drag the big image left/right, or click a thumbnail; both stay in sync
+  document.querySelectorAll('.thumb-carousel').forEach(function (box) {
+    var track = box.querySelector('.m-track'), slides = track.children, n = slides.length;
+    var thumbs = box.nextElementSibling.children, index = 0, startX = null;
+    function go(i) {
+      index = i;
+      track.style.transform = 'translateX(' + (slides[0].offsetLeft - slides[index].offsetLeft) + 'px)';
+      Array.prototype.forEach.call(thumbs, function (t, k) { t.classList.toggle('on', k === index); });
+    }
+    Array.prototype.forEach.call(thumbs, function (t, k) { t.addEventListener('click', go.bind(null, k)); });
+    box.addEventListener('pointerdown', function (e) { startX = e.clientX; box.setPointerCapture(e.pointerId); });
+    box.addEventListener('pointerup', function (e) {
+      if (startX === null) return;
+      var dx = e.clientX - startX; startX = null;
+      if (dx < -30 && index < n - 1) go(index + 1);
+      else if (dx > 30 && index > 0) go(index - 1);
+    });
+    go(0);
+  });
+</script>
+</body>
+</html>
