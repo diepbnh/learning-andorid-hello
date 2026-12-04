@@ -80,6 +80,9 @@ class MainActivity : ComponentActivity() {
                     composable(route = "carousel") {
                         CarouselPage(modifier = Modifier.fillMaxSize(), navController = navController)
                     }
+                    composable(route = "list_item") {
+                        ListItemPage(modifier = Modifier.fillMaxSize(), navController = navController)
+                    }
 
 
                 }

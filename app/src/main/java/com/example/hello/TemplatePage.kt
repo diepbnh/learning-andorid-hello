@@ -242,6 +242,30 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                             navController.navigate("carousel")
                         })
                 }
+                Spacer(
+                    modifier = Modifier.height(25.dp)
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "List item",
+                        textDecoration = TextDecoration.Underline,
+                        style = titleMedium,
+                        color = colors.primary,
+                        modifier = Modifier.clickable {
+                            navController.navigate("list_item")
+                        })
+                    Spacer(modifier = Modifier.width(15.dp))
+                    Text(
+                        text = "Carousel",
+                        textDecoration = TextDecoration.Underline,
+                        style = titleMedium,
+                        color = colors.primary,
+                        modifier = Modifier.clickable {
+                            navController.navigate("carousel")
+                        })
+                }
 
 
                 Spacer(

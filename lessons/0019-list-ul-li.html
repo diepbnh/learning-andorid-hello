@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Bài 19 · Danh sách ul/li có chấm tròn</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/lesson-style.css">
+<style>
+  /* bullet list blocks in the mockup (1dp ≈ 0.75px, body text line = 18px) */
+  .m-ul { display: flex; flex-direction: column; gap: 6px; }
+  .m-li { display: flex; align-items: flex-start; }
+  .m-li .b { flex: none; height: 18px; display: flex; align-items: center; }
+  .m-li .b.dot { width: 12px; }
+  .m-li .b.dot i { width: 5px; height: 5px; border-radius: 50%; background: var(--app-text); }
+  .m-li .b.num { width: 18px; color: var(--app-primary); font-weight: 700; }
+  .m-li .b.chk { width: 20px; }
+  .m-li .b.chk svg { width: 14px; height: 14px; fill: var(--app-primary); }
+  .m-li span { flex: 1; min-width: 0; line-height: 18px; }
+  /* wrong vs right comparison (A3) */
+  .compare { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin: 1rem 0; }
+  .compare .mockup .box { width: 230px; padding: 12px; border-radius: 12px; background: var(--app-bg);
+    color: var(--app-text); font-family: Roboto, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 12px; text-align: left; border: 1px solid var(--app-light); }
+  .compare .mockup.wrong .m-li { align-items: center; }
+  .compare .mockup.wrong .m-li .b.dot { height: auto; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">Bài 19 / Thêm theo yêu cầu · <a href="../reference/lo-trinh-ui.html">Lộ trình</a></div>
+  <h1>Danh sách có chấm tròn: <code>&lt;ul&gt;</code> <code>&lt;li&gt;</code> trong Compose</h1>
+
+  <div class="callout">
+  <p>Compose <strong>không có sẵn</strong> thẻ <code>&lt;ul&gt;</code> hay <code>&lt;li&gt;</code>. Mỗi dòng
+  <code>&lt;li&gt;</code> là một <code>Row</code> gồm 2 phần: <strong>chấm tròn</strong> và <strong>chữ</strong>. Cả danh sách
+  là một <code>Column</code> chứa các <code>Row</code> đó. Chị đã biết hết những thứ này rồi, bài này chủ yếu luyện cho
+  <strong>chấm và chữ thẳng hàng đúng pixel</strong>, kể cả khi chữ dài phải xuống dòng.</p>
+  <ul>
+    <li><strong>Part A</strong>: trang <code>ListPage</code> có 4 kiểu danh sách: chấm tròn, chữ dài nhiều dòng,
+    đánh số <code>1. 2. 3.</code>, icon dấu tick.</li>
+    <li><strong>Part B</strong>: gom 4 kiểu thành một component <code>AppBulletList</code>.</li>
+  </ul>
+  <p>Danh sách <strong>dài</strong> (vài chục, vài trăm dòng, cuộn được) sẽ dùng <code>LazyColumn</code>. Phần đó để
+  bài sau. Bài này chỉ làm danh sách ngắn nằm trong nội dung trang, giống <code>&lt;ul&gt;</code> trong một đoạn văn.</p>
+  </div>
+
+  <h2>Kết quả mong đợi</h2>
+  <p>Trang <strong>List</strong> mở từ side menu, có 4 khối. Kéo vùng nội dung trong khung điện thoại để xem hết.</p>
+
+  <div class="mockup-row">
+    <figure class="mockup">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></span><span class="t">List</span><span class="m-ib"></span></div>
+        <div class="m-scroll">
+          <div class="m-sec">List 1 · Bullet</div>
+          <div class="m-ul">
+            <div class="m-li"><div class="b dot"><i></i></div><span>List item one</span></div>
+            <div class="m-li"><div class="b dot"><i></i></div><span>Another list item</span></div>
+            <div class="m-li"><div class="b dot"><i></i></div><span>Next in here</span></div>
+            <div class="m-li"><div class="b dot"><i></i></div><span>The final item</span></div>
+          </div>
+          <div class="m-sec">List 2 · Long text</div>
+          <div class="m-ul">
+            <div class="m-li"><div class="b dot"><i></i></div><span>Check the tire pressure before every long trip.</span></div>
+            <div class="m-li"><div class="b dot"><i></i></div><span>Change the engine oil every 5,000 km or every 6 months, whichever comes first.</span></div>
+            <div class="m-li"><div class="b dot"><i></i></div><span>Keep the battery terminals clean.</span></div>
+          </div>
+          <div class="m-sec">List 3 · Numbered</div>
+          <div class="m-ul">
+            <div class="m-li"><div class="b num">1.</div><span>Open the app</span></div>
+            <div class="m-li"><div class="b num">2.</div><span>Plug the device into your car</span></div>
+            <div class="m-li"><div class="b num">3.</div><span>Tap “Scan” and wait about 30 seconds</span></div>
+          </div>
+          <div class="m-sec">List 4 · Check</div>
+          <div class="m-ul">
+            <div class="m-li"><div class="b chk"><svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span>Free shipping</span></div>
+            <div class="m-li"><div class="b chk"><svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span>1-year warranty</span></div>
+            <div class="m-li"><div class="b chk"><svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span>Works with most cars made after 1996</span></div>
+          </div>
+        </div>
+        <div class="m-home-indicator"></div>
+      </div>
+      <figcaption>Light Mode</figcaption>
+    </figure>
+    <figure class="mockup dark">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></span><span class="t">List</span><span class="m-ib"></span></div>
+        <div class="m-scroll">
+          <div class="m-sec">List 1 · Bullet</div>
+          <div class="m-ul">
+            <div class="m-li"><div class="b dot"><i></i></div><span>List item one</span></div>
+            <div class="m-li"><div class="b dot"><i></i></div><span>Another list item</span></div>
+            <div class="m-li"><div class="b dot"><i></i></div><span>Next in here</span></div>
+            <div class="m-li"><div class="b dot"><i></i></div><span>The final item</span></div>
+          </div>
+          <div class="m-sec">List 2 · Long text</div>
+          <div class="m-ul">
+            <div class="m-li"><div class="b dot"><i></i></div><span>Check the tire pressure before every long trip.</span></div>
+            <div class="m-li"><div class="b dot"><i></i></div><span>Change the engine oil every 5,000 km or every 6 months, whichever comes first.</span></div>
+            <div class="m-li"><div class="b dot"><i></i></div><span>Keep the battery terminals clean.</span></div>
+          </div>
+          <div class="m-sec">List 3 · Numbered</div>
+          <div class="m-ul">
+            <div class="m-li"><div class="b num">1.</div><span>Open the app</span></div>
+            <div class="m-li"><div class="b num">2.</div><span>Plug the device into your car</span></div>
+            <div class="m-li"><div class="b num">3.</div><span>Tap “Scan” and wait about 30 seconds</span></div>
+          </div>
+          <div class="m-sec">List 4 · Check</div>
+          <div class="m-ul">
+            <div class="m-li"><div class="b chk"><svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span>Free shipping</span></div>
+            <div class="m-li"><div class="b chk"><svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span>1-year warranty</span></div>
+            <div class="m-li"><div class="b chk"><svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span>Works with most cars made after 1996</span></div>
+          </div>
+        </div>
+        <div class="m-home-indicator"></div>
+      </div>
+      <figcaption>Dark Mode</figcaption>
+    </figure>
+  </div>
+  <p class="mockup-note">Chú ý khi so sánh: chấm tròn 6dp, màu <code>colors.text</code>, cách chữ 10dp. Các dòng cách nhau
+  8dp. <strong>Chấm luôn nằm giữa dòng chữ đầu tiên</strong>, kể cả khi chữ dài 2–3 dòng. Dòng thứ hai của chữ thẳng
+  hàng với chữ phía trên, <strong>không thụt ra dưới chấm</strong>. Số <code>1. 2. 3.</code> và dấu tick dùng
+  <code>colors.primary</code>, chữ phía sau luôn thẳng một cột.</p>
+
+  <h2>1. So với web</h2>
+  <pre><code>&lt;ul&gt;                          Column(spacedBy(8.dp)) {
+  &lt;li&gt;List item one&lt;/li&gt;          items.forEach { item -&gt;
+  &lt;li&gt;Another list item&lt;/li&gt;          Row {
+&lt;/ul&gt;                                      Box(dot)        // the "•"
+                                            Text(item)      // the text
+                                        }
+                                    }
+                                }</code></pre>
+  <p>Hình chị gửi là ví dụ CSS <code>list-style-position: outside</code>: vùng vàng là chỗ dành cho chấm, vùng hồng là
+  chữ. Chữ dài xuống dòng vẫn thẳng với vùng hồng, không chui xuống dưới chấm. Trong Compose, <code>Row</code> tự làm
+  đúng như vậy, vì chấm và chữ là <strong>2 ô riêng</strong> nằm cạnh nhau.</p>
+
+  <h2>2. Những điều mới</h2>
+  <table>
+    <tr><th>Thứ mới</th><th>Dùng để</th></tr>
+    <tr><td><code>items.forEach { item -&gt; }</code></td><td>vẽ một <code>Row</code> cho mỗi phần tử, giống <code>v-for</code> / <code>*ngFor</code></td></tr>
+    <tr><td><code>items.forEachIndexed { index, item -&gt; }</code></td><td>giống <code>forEach</code> nhưng có thêm số thứ tự <code>index</code> (bắt đầu từ 0), dùng cho danh sách đánh số</td></tr>
+    <tr><td><code>Row(verticalAlignment = Alignment.Top)</code></td><td>chấm bám lên đầu dòng, không bị kéo xuống giữa khi chữ dài</td></tr>
+    <tr><td><code>Text(modifier = Modifier.weight(1f))</code></td><td>chữ chiếm hết phần còn lại và xuống dòng bên trong phần đó (giống CSS <code>flex: 1</code>)</td></tr>
+  </table>
+
+  <h2>3. Part A: làm từng bước</h2>
+
+  <p><strong>A1. Tạo trang.</strong> Chị đã làm được một nửa: có route <code>"list"</code> trong
+  <code>MainActivity</code> và link trong <code>TemplatePage</code>. Còn 3 việc:</p>
+  <ul>
+    <li><code>ListPage.kt</code> đang là <code>class ListPage {}</code> rỗng. Xoá class đó đi, viết hàm
+    <code>@Composable fun ListPage(...)</code> giống khung của <code>SliderPage</code> (AppDrawer → AppPage → AppTopBar,
+    <code>currentRoute = "list"</code>, title <code>"List"</code>). Viết xong thì lỗi đỏ ở <code>MainActivity</code> tự hết.</li>
+    <li><strong>Sửa link trong <code>TemplatePage</code></strong>: link "List item" đang
+    <code>navigate("slider")</code>, phải là <code>navigate("list")</code>. Link "Carousel" thứ hai bị chép thừa,
+    chị xoá đi.</li>
+    <li>Thêm vào side menu trong <code>AppDrawer.kt</code>, trên dòng Logout:
+    <pre><code>MenuItem("List", "list", Icons.AutoMirrored.Filled.List),</code></pre>
+    Import: <code>androidx.compose.material.icons.automirrored.filled.List</code>.</li>
+  </ul>
+
+  <p><strong>A2. List 1: chấm tròn.</strong> Trong <code>ListPage</code>, gọi <code>BulletList1()</code> dưới tiêu đề
+  "List 1 · Bullet". Viết hàm ở cuối file:</p>
+  <pre><code>@Composable
+private fun BulletList1() {
+    val items = listOf("List item one", "Another list item", "Next in here", "The final item")
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {   // gap between items
+        items.forEach { item -&gt;
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // the dot
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .background(colors.text, CircleShape)
+                )
+                Spacer(modifier = Modifier.width(10.dp))         // gap between dot and text
+                Text(text = item)
+            }
+        }
+    }
+}</code></pre>
+  <p>Chấm tròn chỉ là một <code>Box</code> 6dp bo tròn, giống chấm phân trang ở bài Carousel. Dùng
+  <code>colors.text</code> nên Light/Dark tự đổi màu theo chữ.</p>
+
+  <p><strong>A3. List 2: chữ dài nhiều dòng.</strong> Chép <code>BulletList1</code> thành <code>BulletList2</code>,
+  đổi dữ liệu thành 3 câu dài trong mockup. Chạy thử, chị sẽ thấy <strong>lỗi</strong>: chấm nằm ở giữa cả đoạn, không
+  nằm ở dòng đầu tiên.</p>
+
+  <div class="compare">
+    <figure class="mockup wrong">
+      <div class="box">
+        <div class="m-ul">
+          <div class="m-li"><div class="b dot"><i></i></div><span>Change the engine oil every 5,000 km or every 6 months, whichever comes first.</span></div>
+        </div>
+      </div>
+      <figcaption>❌ <code>CenterVertically</code>: chấm rơi xuống giữa đoạn</figcaption>
+    </figure>
+    <figure class="mockup">
+      <div class="box">
+        <div class="m-ul">
+          <div class="m-li"><div class="b dot"><i></i></div><span>Change the engine oil every 5,000 km or every 6 months, whichever comes first.</span></div>
+        </div>
+      </div>
+      <figcaption>✅ <code>Top</code> + <code>padding(top = 9.dp)</code>: chấm nằm giữa dòng đầu</figcaption>
+    </figure>
+  </div>
+
+  <p>Sửa 3 chỗ trong <code>BulletList2</code>:</p>
+  <pre><code>            Row(verticalAlignment = Alignment.Top) {             // 1. stick to the top, not the middle
+                Box(
+                    modifier = Modifier
+                        .padding(top = 9.dp)                     // 2. push the dot to the middle of line 1
+                        .size(6.dp)
+                        .background(colors.text, CircleShape)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(text = item, modifier = Modifier.weight(1f)) // 3. text takes the rest and wraps inside it
+            }</code></pre>
+  <p><strong>Vì sao là 9dp?</strong> Chữ thường trong app cao <strong>24sp mỗi dòng</strong> (<code>lineHeight</code>
+  trong <code>Type.kt</code>). Chấm cao 6dp. Muốn chấm nằm giữa dòng đầu thì đẩy xuống
+  <code>(24 − 6) / 2 = 9dp</code>. Sau này đổi cỡ chữ thì tính lại theo công thức đó.</p>
+  <p><code>.padding</code> phải đứng <strong>trước</strong> <code>.size</code> và <code>.background</code>. Nếu để sau
+  thì phần đệm nằm <em>bên trong</em> chấm, chấm bị bóp nhỏ lại, chứ không bị đẩy xuống.</p>
+
+  <p><strong>A4. List 3: đánh số (<code>&lt;ol&gt;</code>).</strong> Thay chấm bằng chữ số. Cần biết đang ở dòng thứ mấy,
+  nên đổi <code>forEach</code> thành <code>forEachIndexed</code>:</p>
+  <pre><code>@Composable
+private fun NumberList() {
+    val steps = listOf("Open the app", "Plug the device into your car", "Tap \"Scan\" and wait about 30 seconds")
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        steps.forEachIndexed { index, step -&gt;
+            Row(verticalAlignment = Alignment.Top) {
+                Text(
+                    text = "${index + 1}.",                       // index starts at 0, so +1
+                    color = colors.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.width(24.dp)             // fixed width: texts stay in one column
+                )
+                Text(text = step, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}</code></pre>
+  <p>Ở đây không cần <code>padding(top)</code>: số và chữ cùng cỡ 16sp nên tự thẳng dòng. Nhưng phải cho số một
+  <strong>chiều rộng cố định</strong> <code>24.dp</code>. Nếu không, số "1." hẹp hơn "10." và chữ phía sau bị xô lệch
+  qua lại.</p>
+
+  <p><strong>A5. List 4: icon dấu tick.</strong> Giống A3, chỉ thay <code>Box</code> chấm bằng <code>Icon</code>:</p>
+  <pre><code>                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,                   // decoration only
+                    tint = colors.primary,
+                    modifier = Modifier
+                        .padding(top = 3.dp)                     // (24 - 18) / 2 = 3
+                        .size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))</code></pre>
+  <p>Cùng công thức: dòng cao 24, icon cao 18, đẩy xuống <code>(24 − 18) / 2 = 3dp</code>.</p>
+
+  <p><strong>A6. Kiểm tra.</strong></p>
+  <ul>
+    <li>List 2: chấm của câu dài nằm giữa <strong>dòng đầu</strong>, không lệch lên lệch xuống.</li>
+    <li>Dòng thứ 2 của câu dài thẳng với chữ phía trên, không chui xuống dưới chấm.</li>
+    <li>List 3: thêm tạm 10 bước để thử. Chữ của bước 9 và bước 10 vẫn thẳng một cột.</li>
+    <li>Đổi Dark Mode: chấm đổi màu theo chữ, số và tick đổi theo <code>colors.primary</code>.</li>
+  </ul>
+
+  <h2>4. Part B: component <code>AppBulletList</code></h2>
+  <p>4 hàm ở Part A giống nhau tới 80%, chỉ khác cái đứng đầu dòng. Gom lại thành một component, dùng
+  <code>enum</code> + <code>when</code> như Bài 2 (<code>AppButton</code> có nhiều kiểu).</p>
+  <p>Tạo file <code>ui/components/list/AppBulletList.kt</code>:</p>
+  <pre><code>enum class BulletType { Dot, Number, Check }
+
+@Composable
+fun AppBulletList(
+    items: List&lt;String&gt;,
+    modifier: Modifier = Modifier,
+    type: BulletType = BulletType.Dot,
+    bulletColor: Color = colors.text,
+    itemSpacing: Dp = 8.dp,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(itemSpacing)
+    ) {
+        items.forEachIndexed { index, item -&gt;
+            Row(verticalAlignment = Alignment.Top) {
+                // bullet slot: as tall as one text line, so anything inside is centered on line 1
+                Box(
+                    modifier = Modifier
+                        .width(24.dp)
+                        .height(24.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    when (type) {
+                        BulletType.Dot -&gt; Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .background(bulletColor, CircleShape)
+                        )
+                        BulletType.Number -&gt; Text(
+                            text = "${index + 1}.",
+                            color = bulletColor,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        BulletType.Check -&gt; Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            tint = bulletColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                Text(text = item, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}</code></pre>
+
+  <div class="callout">
+  <p><strong>Mẹo gọn hơn Part A:</strong> thay vì tính <code>padding(top = 9.dp)</code> cho chấm,
+  <code>padding(top = 3.dp)</code> cho icon…, ta làm một <strong>ô đầu dòng</strong> rộng 24dp, cao đúng
+  <strong>24dp = một dòng chữ</strong>, rồi căn giữa theo chiều dọc. Chấm, số hay icon bỏ vào đều tự nằm giữa dòng đầu,
+  không cần tính gì nữa. Ô rộng 24dp cũng đóng vai trò khoảng cách tới chữ, nên không cần <code>Spacer</code>.</p>
+  </div>
+
+  <p>Trong <code>ListPage</code>, thêm khối "Component" bên dưới Part A và dùng thử:</p>
+  <pre><code>AppBulletList(items = listOf("List item one", "Another list item", "Next in here", "The final item"))
+
+AppBulletList(
+    items = listOf("Open the app", "Plug the device into your car", "Tap \"Scan\""),
+    type = BulletType.Number,
+    bulletColor = colors.primary
+)
+
+AppBulletList(
+    items = listOf("Free shipping", "1-year warranty"),
+    type = BulletType.Check,
+    bulletColor = colors.primary
+)</code></pre>
+  <p>So hai khối Part A và Part B trên máy: phải giống hệt nhau. Có một khác biệt nhỏ: Part B, chấm cách chữ
+  <code>24 − 6 = 18dp</code> thay vì 10dp. Nếu chị muốn khoảng cách sát hơn cho kiểu Dot, đó chính là thử thách 1 bên
+  dưới.</p>
+
+  <div class="callout ask">
+  <p><strong>Thử thách (tuỳ chọn):</strong></p>
+  <ul>
+    <li><strong>Độ rộng ô đầu dòng tuỳ kiểu.</strong> Thêm tham số <code>bulletWidth: Dp</code>, hoặc dùng
+    <code>when</code> để chọn: Dot 16dp, Number 24dp, Check 26dp.</li>
+    <li><strong>Danh sách lồng nhau</strong> (<code>&lt;ul&gt;</code> trong <code>&lt;li&gt;</code>): gọi một
+    <code>AppBulletList</code> thứ hai, bọc <code>Modifier.padding(start = 24.dp)</code>, dùng chấm rỗng: thay
+    <code>.background(...)</code> bằng <code>.border(1.dp, bulletColor, CircleShape)</code>.</li>
+    <li><strong>Trưng bày trong TemplatePage</strong> theo quy ước component của team.</li>
+  </ul>
+  <p>Báo "xong A2", "xong A3"… hoặc "xong bài 19" là em xem lại code.</p>
+  </div>
+
+  <h2>5. Kiểm tra nhanh</h2>
+  <div class="quiz">
+    <div class="q">1. Câu dài 3 dòng, <code>Row</code> để <code>Alignment.CenterVertically</code>. Chấm nằm ở đâu?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: CenterVertically căn theo chiều cao cả Row, mà Row cao bằng cả 3 dòng chữ.">Giữa dòng đầu tiên</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: Row cao bằng 3 dòng chữ, căn giữa thì chấm rơi vào dòng thứ 2. Vì vậy phải dùng Alignment.Top + padding top.">Giữa dòng thứ 2 (giữa cả đoạn)</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: đó là Alignment.Bottom.">Dưới cùng</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">2. Cỡ chữ đổi thành <code>lineHeight = 20.sp</code>, chấm vẫn 6dp. <code>padding(top)</code> cho chấm là bao nhiêu?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: 9dp là cho dòng cao 24.">9.dp</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: (20 − 6) / 2 = 7.">7.dp</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: phải trừ chiều cao chấm rồi chia đôi: (20 − 6) / 2.">10.dp</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">3. Ở List 3 (đánh số), bỏ <code>Modifier.width(24.dp)</code> của số đi thì sao?</div>
+    <div class="options">
+      <button class="opt" data-correct="true" data-feedback="Đúng: mỗi số rộng một kiểu (1. hẹp, 10. rộng) nên chữ phía sau không còn thẳng một cột.">Chữ phía sau bị lệch, không thẳng cột</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: số vẫn hiện, chỉ là rộng theo nội dung của nó.">Số biến mất</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: build vẫn được, width không bắt buộc.">Báo lỗi build</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="callout source">
+  <p><strong>Đọc thêm (nguồn chính thức):</strong>
+  <a href="https://developer.android.com/develop/ui/compose/layouts/basics">Compose layout basics</a>:
+  <code>Row</code>, <code>Column</code>, <code>verticalAlignment</code>, <code>weight</code>.
+  <a href="https://developer.android.com/develop/ui/compose/text/style-paragraph">Style paragraph</a>:
+  <code>lineHeight</code> của chữ.</p>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="0018c-carousel-thumbnail.html">← Bài 18c</a>
+    <a href="../reference/lo-trinh-ui.html">Lộ trình →</a>
+  </div>
+</div>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

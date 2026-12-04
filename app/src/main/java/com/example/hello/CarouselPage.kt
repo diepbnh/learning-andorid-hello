@@ -44,8 +44,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.hello.ui.components.card.AppCard
+import com.example.hello.ui.components.carousel.AppCarousel
+import com.example.hello.ui.components.carousel.AppImageCarousel
+import com.example.hello.ui.components.carousel.AppThumbnailCarousel
 import com.example.hello.ui.components.layout.AppDrawer
 import com.example.hello.ui.components.layout.AppPage
 import com.example.hello.ui.components.layout.AppTopBar
@@ -98,9 +102,32 @@ fun CarouselPage(modifier: Modifier = Modifier, navController: NavController) {
             Text(text = "Slider 3", fontWeight = FontWeight.SemiBold)
             Spacer(modifier = Modifier.height(10.dp))
             Carousel3()
+
             Spacer(modifier = Modifier.height(20.dp))
+            Text(text = "Slider 4", fontWeight = FontWeight.SemiBold)
+            Spacer(modifier = Modifier.height(10.dp))
             Carousel4()
+
+            Spacer(modifier = Modifier.height(60.dp))
+            Text(text = "Component Carousel:", fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Text(text = "Component Carousel 1:", fontWeight = FontWeight.SemiBold)
+            ComponentCarousel01()
+
+            Spacer(modifier = Modifier.height(20.dp))
+            Text(text = "Component Carousel 2:", fontWeight = FontWeight.SemiBold)
+            ComponentCarousel02()
+
+            Spacer(modifier = Modifier.height(20.dp))
+            Text(text = "Component Carousel 3:", fontWeight = FontWeight.SemiBold)
+            ComponentCarousel03()
+
+            Spacer(modifier = Modifier.height(20.dp))
+            Text(text = "Component Carousel 4:", fontWeight = FontWeight.SemiBold)
+            ComponentCarousel04()
         }
+
     }
 
 }
@@ -311,7 +338,6 @@ private fun Carousel4() {
             .fillMaxWidth()
             .height(180.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(colors.primary)
 
     ) { page ->
         Image(
@@ -361,4 +387,72 @@ private fun Carousel4() {
         }
 
     }
+}
+
+//Component
+@Composable
+private fun ComponentCarousel01() {
+    val motos = listOf(
+        R.drawable.moto01,
+        R.drawable.moto02,
+        R.drawable.moto03,
+        R.drawable.moto04,
+        R.drawable.moto05,
+        R.drawable.moto06
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    AppImageCarousel(images = motos)
+}
+
+@Composable
+private fun ComponentCarousel02() {
+    val motos = listOf(
+        R.drawable.moto01,
+        R.drawable.moto02,
+        R.drawable.moto03,
+        R.drawable.moto04,
+        R.drawable.moto05,
+        R.drawable.moto06
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    AppImageCarousel(images = motos, peek = 32.dp, showDots = false)
+}
+
+@Composable
+private fun ComponentCarousel03() {
+    val groupText = listOf(
+        SliderText("Heading 1", "Content 1"),
+        SliderText("Heading 2", "Content 2"),
+        SliderText("Heading 3", "Content 3")
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    AppCarousel(
+        pageCount = groupText.size,
+        pageSpacing = 10.dp,
+        loop = true
+    ) { page ->
+        AppCard(
+            modifier = Modifier.height(100.dp)
+        ) {
+            Text(text = groupText[page].title, fontWeight = FontWeight.SemiBold)
+            Text(text = groupText[page].content)
+        }
+
+    }
+
+}
+
+@Composable
+private fun ComponentCarousel04() {
+    val motoList = listOf(
+        R.drawable.moto06,
+        R.drawable.moto05,
+        R.drawable.moto04,
+        R.drawable.moto03,
+        R.drawable.moto02,
+        R.drawable.moto01
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    AppThumbnailCarousel(images = motoList)
+
 }
