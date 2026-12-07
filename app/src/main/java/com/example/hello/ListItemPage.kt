@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.hello.ui.components.layout.AppPage
 import com.example.hello.ui.components.layout.AppTopBar
+import com.example.hello.ui.components.list.AppBulletList
+import com.example.hello.ui.components.list.ListItemType
 import com.example.hello.ui.theme.colors
 
 @Composable
@@ -65,6 +67,11 @@ fun ListItemPage(modifier: Modifier, navController: NavHostController) {
         Spacer(modifier = Modifier.height(20.dp))
         Text("Component:", fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
         Spacer(modifier = Modifier.height(20.dp))
+
+        ComponentList()
+        ComponentNumber()
+        ComponentCheck()
+
 
     }
 }
@@ -198,8 +205,32 @@ private fun ListItem03() {
 
             )
             Spacer(modifier = Modifier.width(10.dp))
-            Text("Hello 4")
+            Text("Hello 4 Có lẽ điều đáng sợ nhất không phải là AI thành công hay thất bại")
         }
 
     }
+}
+
+@Composable
+private fun ComponentList(){
+    AppBulletList(
+        items= listOf("Item 1","Item 2","Item 3","Item 4","Item 5","Item 6"),
+    )
+    Spacer(modifier = Modifier.height(20.dp))
+}
+@Composable
+private fun ComponentNumber(){
+    AppBulletList(
+        type = ListItemType.Number,
+        items= listOf("Item 1","Item 2","Item 3","Item 4","Item 5","Item 6"),
+    )
+    Spacer(modifier = Modifier.height(20.dp))
+}
+@Composable
+private fun ComponentCheck(){
+    AppBulletList(
+        type = ListItemType.Check,
+        items= listOf("Item 1","Item 2","Item 3","Item 4","Item 5","Item 6"),
+    )
+    Spacer(modifier = Modifier.height(20.dp))
 }
