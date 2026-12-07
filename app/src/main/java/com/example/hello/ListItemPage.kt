@@ -33,7 +33,7 @@ import androidx.navigation.NavHostController
 import com.example.hello.ui.components.layout.AppPage
 import com.example.hello.ui.components.layout.AppTopBar
 import com.example.hello.ui.components.list.AppBulletList
-import com.example.hello.ui.components.list.ListItemType
+import com.example.hello.ui.components.list.BulletListType
 import com.example.hello.ui.theme.colors
 
 @Composable
@@ -221,7 +221,7 @@ private fun ComponentList(){
 @Composable
 private fun ComponentNumber(){
     AppBulletList(
-        type = ListItemType.Number,
+        type = BulletListType.Number,
         items= listOf("Item 1","Item 2","Item 3","Item 4","Item 5","Item 6"),
     )
     Spacer(modifier = Modifier.height(20.dp))
@@ -229,7 +229,7 @@ private fun ComponentNumber(){
 @Composable
 private fun ComponentCheck(){
     AppBulletList(
-        type = ListItemType.Check,
+        type = BulletListType.Check,
         items= listOf("Item 1","Item 2","Item 3","Item 4","Item 5","Item 6"),
     )
     Spacer(modifier = Modifier.height(20.dp))
