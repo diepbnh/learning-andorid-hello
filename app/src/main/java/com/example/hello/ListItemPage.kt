@@ -85,10 +85,10 @@ private fun ListItem01() {
         Row {
             Box(
                 modifier = Modifier
-                    .padding(top = 8.dp)
+                    .padding(top = 6.dp)
                     .size(12.dp)
-                    .background(colors.primary)
-                    .clip(RoundedCornerShape(50.dp))
+                    .background(colors.primary,CircleShape)
+                  
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text("Hello")
@@ -126,7 +126,7 @@ private fun ListItem02() {
         "Step 5",
         "Step 6",
         "Step 7",
-        "Step 8: Đổi hình dạng hoặc xóa dấu đầu dòng",
+        "Step 8: Text dummy",
 
         )
     Column(
@@ -157,9 +157,9 @@ private fun ListItem03() {
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
                 tint = colors.primary,
-                modifier = Modifier
-                    .size(20.dp)
-                    .padding(top = 3.dp)
+                modifier = Modifier                   
+                    .padding(top =2.dp)
+                     .size(20.dp)
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text("Hello 1")
@@ -169,9 +169,9 @@ private fun ListItem03() {
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
                 tint = colors.primary,
-                modifier = Modifier
+                modifier = Modifier                    
+                    .padding(top = 2.dp)
                     .size(20.dp)
-                    .padding(top = 3.dp)
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text("Hello 2")

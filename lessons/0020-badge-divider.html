@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Bài 20 · Badge và đường kẻ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/lesson-style.css">
+<style>
+  /* lesson 20 mockup blocks (1dp ≈ 0.75px) */
+  .m-hr { height: 1px; background: var(--app-light); margin: 9px 0; }
+  .mockup.dark .m-hr, .mockup.dark .m-vr { background: #3a3f47; }
+  .m-plain { line-height: 18px; }
+  .m-or { display: flex; align-items: center; gap: 9px; margin: 4px 0; }
+  .m-or .m-hr { flex: 1; margin: 0; }
+  .m-or span { font-size: 9px; color: var(--app-secondary); }
+  .m-stats { display: flex; align-items: center; height: 33px; background: var(--app-surface); border-radius: 12px; }
+  .m-stat { flex: 1; text-align: center; }
+  .m-stat b { display: block; color: var(--app-primary); font-size: 12px; }
+  .m-stat small { font-size: 9px; }
+  .m-vr { width: 1px; align-self: stretch; background: var(--app-light); }
+  .m-pills { display: flex; gap: 6px; }
+  .m-pill { font-size: 9px; font-weight: 700; padding: 1px 8px; border-radius: 99px; line-height: 14px; }
+  .m-pill.primary { color: var(--app-primary); background: color-mix(in srgb, var(--app-primary) 15%, transparent); }
+  .m-pill.secondary { color: var(--app-secondary); background: color-mix(in srgb, var(--app-secondary) 15%, transparent); }
+  .m-pill.danger { color: var(--app-danger); background: color-mix(in srgb, var(--app-danger) 15%, transparent); }
+  .m-order { display: flex; align-items: center; background: var(--app-surface); border-radius: 12px; padding: 9px 11px; margin-top: 8px; }
+  .m-order div { flex: 1; }
+  .m-order small { display: block; opacity: 0.7; font-size: 9px; }
+  .m-icons-row { display: flex; gap: 24px; padding: 4px 4px 0; }
+  .m-bb { position: relative; width: 20px; height: 20px; }
+  .m-bb svg { width: 20px; height: 20px; fill: var(--app-primary); }
+  .m-topbar .m-bb svg { fill: currentColor; }
+  .m-badge { position: absolute; left: 13px; top: -5px; min-width: 12px; height: 12px; padding: 0 3px; box-sizing: border-box;
+    border-radius: 6px; background: var(--app-danger); color: #fff; font-size: 8px; font-weight: 700; line-height: 12px; text-align: center; }
+  .m-badge.dot { min-width: 5px; width: 5px; height: 5px; padding: 0; left: 15px; top: -1px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">Bài 20 · <a href="../reference/lo-trinh-ui.html">Lộ trình</a></div>
+  <h1>Badge và đường kẻ: <code>&lt;hr&gt;</code>, nhãn trạng thái, số thông báo trên icon</h1>
+
+  <div class="callout">
+  <p>Ba thứ nhỏ nhưng màn hình nào cũng có:</p>
+  <ul>
+    <li><strong>Đường kẻ</strong> (<code>&lt;hr&gt;</code>): ngăn cách các dòng, kẻ "OR" ở trang đăng nhập, kẻ dọc giữa các
+    con số thống kê. Compose có sẵn <code>HorizontalDivider</code> và <code>VerticalDivider</code>. Chị đã dùng
+    <code>HorizontalDivider</code> trong <code>AppList</code> rồi.</li>
+    <li><strong>Nhãn trạng thái</strong> (<code>ion-badge</code>, <code>&lt;span class="badge"&gt;</code>): chữ nhỏ có nền
+    bo tròn như "Active", "Pending". Tự làm bằng <code>Text</code> + <code>background</code> + <code>padding</code>, đúng
+    bài thứ tự Modifier chị vừa học.</li>
+    <li><strong>Số thông báo trên icon</strong>: chuông có số 3, giỏ hàng có chấm đỏ. Compose có sẵn
+    <code>BadgedBox</code> + <code>Badge</code>.</li>
+  </ul>
+  <p><strong>Part A</strong>: trang <code>BadgePage</code> có 3 khối. <strong>Part B</strong>: tách thành
+  <code>AppBadge</code> (nhãn) và <code>AppIconBadge</code> (icon có số).</p>
+  </div>
+
+  <h2>Kết quả mong đợi</h2>
+  <p>Trang <strong>Badge</strong> mở từ link trong <code>TemplatePage</code>, có nút Back như trang List của chị. Trên
+  header bên phải có chuông với số 3.</p>
+
+  <div class="mockup-row">
+    <figure class="mockup">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Badge</span><span class="m-ib"><span class="m-bb"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="m-badge">3</span></span></span></div>
+        <div class="m-scroll">
+          <div class="m-sec">1 · Divider</div>
+          <div class="m-plain">Profile</div>
+          <div class="m-hr"></div>
+          <div class="m-plain">Settings</div>
+          <div class="m-hr"></div>
+          <div class="m-plain">Help</div>
+          <div class="m-or" style="margin-top:12px"><div class="m-hr"></div><span>OR</span><div class="m-hr"></div></div>
+          <div class="m-stats" style="margin-top:10px">
+            <div class="m-stat"><b>12</b><small>Posts</small></div><div class="m-vr"></div>
+            <div class="m-stat"><b>340</b><small>Followers</small></div><div class="m-vr"></div>
+            <div class="m-stat"><b>80</b><small>Following</small></div>
+          </div>
+          <div class="m-sec">2 · Status badge</div>
+          <div class="m-pills"><span class="m-pill primary">Active</span><span class="m-pill secondary">Pending</span><span class="m-pill danger">Expired</span></div>
+          <div class="m-order"><div>Order #1024<small>Dec 8, 2026</small></div><span class="m-pill secondary">Pending</span></div>
+          <div class="m-sec">3 · Icon badge</div>
+          <div class="m-icons-row">
+            <span class="m-bb"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="m-badge">3</span></span>
+            <span class="m-bb"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg><span class="m-badge">99+</span></span>
+            <span class="m-bb"><svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg><span class="m-badge dot"></span></span>
+          </div>
+        </div>
+        <div class="m-home-indicator"></div>
+      </div>
+      <figcaption>Light Mode</figcaption>
+    </figure>
+    <figure class="mockup dark">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Badge</span><span class="m-ib"><span class="m-bb"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="m-badge">3</span></span></span></div>
+        <div class="m-scroll">
+          <div class="m-sec">1 · Divider</div>
+          <div class="m-plain">Profile</div>
+          <div class="m-hr"></div>
+          <div class="m-plain">Settings</div>
+          <div class="m-hr"></div>
+          <div class="m-plain">Help</div>
+          <div class="m-or" style="margin-top:12px"><div class="m-hr"></div><span>OR</span><div class="m-hr"></div></div>
+          <div class="m-stats" style="margin-top:10px">
+            <div class="m-stat"><b>12</b><small>Posts</small></div><div class="m-vr"></div>
+            <div class="m-stat"><b>340</b><small>Followers</small></div><div class="m-vr"></div>
+            <div class="m-stat"><b>80</b><small>Following</small></div>
+          </div>
+          <div class="m-sec">2 · Status badge</div>
+          <div class="m-pills"><span class="m-pill primary">Active</span><span class="m-pill secondary">Pending</span><span class="m-pill danger">Expired</span></div>
+          <div class="m-order"><div>Order #1024<small>Dec 8, 2026</small></div><span class="m-pill secondary">Pending</span></div>
+          <div class="m-sec">3 · Icon badge</div>
+          <div class="m-icons-row">
+            <span class="m-bb"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="m-badge">3</span></span>
+            <span class="m-bb"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg><span class="m-badge">99+</span></span>
+            <span class="m-bb"><svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg><span class="m-badge dot"></span></span>
+          </div>
+        </div>
+        <div class="m-home-indicator"></div>
+      </div>
+      <figcaption>Dark Mode</figcaption>
+    </figure>
+  </div>
+  <p class="mockup-note">Chú ý khi so sánh: đường kẻ dày 1dp, màu <code>colors.light</code>, cách chữ 12dp ở trên và dưới.
+  Chữ "OR" 12sp màu <code>colors.secondary</code>, cách hai đường kẻ 12dp. Khối thống kê cao 44dp, nền
+  <code>colors.backgroundCard</code>, bo 16dp, đường kẻ dọc chạy hết chiều cao. Nhãn trạng thái: chữ 12sp đậm, nền là
+  chính màu chữ mờ 15%, bo tròn hẳn, đệm ngang 10dp, dọc 2dp. Số trên icon: nền <code>colors.danger</code>, chữ trắng,
+  quá 99 thì hiện <code>99+</code>, giỏ hàng chỉ có chấm không số.</p>
+
+  <h2>1. So với web</h2>
+  <pre><code>&lt;hr&gt;                                    HorizontalDivider(color = colors.light)
+
+&lt;span class="badge badge-warning"&gt;       Text("Pending", color = colors.secondary,
+  Pending                                    modifier = Modifier
+&lt;/span&gt;                                         .background(colors.secondary.copy(alpha = 0.15f), RoundedCornerShape(50))
+                                                 .padding(horizontal = 10.dp, vertical = 2.dp))
+
+&lt;ion-icon name="notifications"&gt;          BadgedBox(badge = { Badge { Text("3") } }) {
+  &lt;ion-badge&gt;3&lt;/ion-badge&gt;                     Icon(Icons.Default.Notifications, "Notifications")
+&lt;/ion-icon&gt;                               }</code></pre>
+
+  <h2>2. Những điều mới</h2>
+  <table>
+    <tr><th>Thứ mới</th><th>Dùng để</th></tr>
+    <tr><td><code>HorizontalDivider(thickness, color)</code></td><td>đường kẻ ngang, tự rộng hết chỗ (giống <code>&lt;hr&gt;</code>)</td></tr>
+    <tr><td><code>VerticalDivider(color)</code></td><td>đường kẻ dọc, tự cao hết chiều cao của <code>Row</code> chứa nó. Vì vậy <code>Row</code> phải có chiều cao cố định.</td></tr>
+    <tr><td><code>RoundedCornerShape(50)</code></td><td>số <strong>không có</strong> <code>.dp</code> là <strong>phần trăm</strong>: bo 50% = tròn hẳn hai đầu, dù nhãn dài hay ngắn (giống <code>border-radius: 999px</code>)</td></tr>
+    <tr><td><code>color.copy(alpha = 0.15f)</code></td><td>lấy đúng màu đó nhưng mờ 15% để làm nền (giống <code>rgba(…, 0.15)</code>)</td></tr>
+    <tr><td><code>BadgedBox(badge = { }) { icon }</code></td><td>đặt badge đè lên góc trên bên phải của icon, tự canh vị trí</td></tr>
+    <tr><td><code>Badge { Text("3") }</code> / <code>Badge()</code></td><td>có chữ bên trong thì thành viên tròn có số, để trống thì thành chấm nhỏ</td></tr>
+  </table>
+
+  <h2>3. Part A: làm từng bước</h2>
+
+  <p><strong>A1. Tạo trang.</strong> Làm giống trang <code>ListPage</code> của chị:</p>
+  <ul>
+    <li>Tạo <code>BadgePage.kt</code>: <code>AppPage</code> + <code>AppTopBar(title = "Badge")</code>, nút Back gọi
+    <code>navController.popBackStack()</code>.</li>
+    <li>Thêm route <code>"badge"</code> trong <code>MainActivity</code>.</li>
+    <li>Thêm link "Badge" trong <code>TemplatePage</code>, đặt cạnh link "List text".</li>
+  </ul>
+
+  <p><strong>A2. Đường kẻ ngang.</strong> Gọi <code>DividerDemo()</code> dưới tiêu đề "1 · Divider":</p>
+  <pre><code>@Composable
+private fun DividerDemo() {
+    Text("Profile")
+    HorizontalDivider(
+        modifier = Modifier.padding(vertical = 12.dp),   // space above and below the line
+        thickness = 1.dp,
+        color = colors.light
+    )
+    Text("Settings")
+    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = colors.light)
+    Text("Help")
+}</code></pre>
+  <p><code>padding(vertical = 12.dp)</code> trên đường kẻ là khoảng cách tới chữ ở trên và dưới. Nhớ bài thứ tự Modifier:
+  đường kẻ tự vẽ ở giữa phần còn lại, nên padding ở đây đóng vai trò như margin.</p>
+
+  <p><strong>A3. Đường kẻ "OR".</strong> Hai đường kẻ hai bên, chữ ở giữa. Đường kẻ dùng <code>weight(1f)</code> để chia
+  đều phần còn lại:</p>
+  <pre><code>@Composable
+private fun OrDivider() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        HorizontalDivider(modifier = Modifier.weight(1f), color = colors.light)
+        Text(
+            text = "OR",
+            fontSize = 12.sp,
+            color = colors.secondary,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
+        HorizontalDivider(modifier = Modifier.weight(1f), color = colors.light)
+    }
+}</code></pre>
+
+  <p><strong>A4. Đường kẻ dọc giữa các con số.</strong></p>
+  <pre><code>@Composable
+private fun StatsRow() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(44.dp)                                // required: VerticalDivider fills this height
+            .background(colors.backgroundCard, RoundedCornerShape(16.dp)),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Stat(value = "12", label = "Posts", modifier = Modifier.weight(1f))
+        VerticalDivider(color = colors.light)
+        Stat(value = "340", label = "Followers", modifier = Modifier.weight(1f))
+        VerticalDivider(color = colors.light)
+        Stat(value = "80", label = "Following", modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(text = value, fontWeight = FontWeight.SemiBold, color = colors.primary)
+        Text(text = label, fontSize = 12.sp)
+    }
+}</code></pre>
+  <div class="callout">
+  <p><strong>Vì sao phải có <code>.height(44.dp)</code>?</strong> <code>VerticalDivider</code> cao bằng
+  <strong>toàn bộ</strong> chiều cao cho phép. Trong trang cuộn được (<code>AppPage</code> có
+  <code>scrollable = true</code>), chiều cao cho phép là vô hạn, nên Compose bỏ qua yêu cầu "cao hết cỡ" và đường kẻ
+  dọc cao 0, tức là <strong>không hiện</strong>. Cho <code>Row</code> một chiều cao cố định là chắc ăn nhất.</p>
+  </div>
+
+  <p><strong>A5. Nhãn trạng thái.</strong> Không cần component có sẵn, chỉ là <code>Text</code> có nền:</p>
+  <pre><code>@Composable
+private fun StatusBadge(text: String, color: Color) {
+    Text(
+        text = text,
+        color = color,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier
+            .background(color.copy(alpha = 0.15f), RoundedCornerShape(50)) // 1. background first
+            .padding(horizontal = 10.dp, vertical = 2.dp)                    // 2. then inner padding
+    )
+}</code></pre>
+  <p>Gọi 3 cái trong một <code>Row(horizontalArrangement = Arrangement.spacedBy(8.dp))</code>:
+  <code>StatusBadge("Active", colors.primary)</code>, <code>StatusBadge("Pending", colors.secondary)</code>,
+  <code>StatusBadge("Expired", colors.danger)</code>.</p>
+  <p><strong>Kiểm tra lại bài thứ tự Modifier:</strong> <code>background</code> đứng trước <code>padding</code> nên phần
+  đệm được tô màu, nhãn trông như một viên thuốc. Đảo ngược lại thì nền chỉ ôm sát chữ, padding thành khoảng trống bên
+  ngoài.</p>
+  <p>Sau đó làm thêm thẻ đơn hàng trong mockup: một <code>Row</code> nền <code>colors.backgroundCard</code> bo 16dp, bên
+  trái là <code>Column</code> có <code>weight(1f)</code> chứa "Order #1024" và ngày, bên phải là
+  <code>StatusBadge("Pending", colors.secondary)</code>.</p>
+
+  <p><strong>A6. Số thông báo trên icon.</strong></p>
+  <pre><code>@Composable
+private fun IconBadgeDemo() {
+    val notificationCount = 3
+    val messageCount = 120
+    val hasNewInCart = true
+
+    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        // 1. number
+        BadgedBox(
+            badge = {
+                if (notificationCount &gt; 0) {                     // 0 = hide the badge
+                    Badge(containerColor = colors.danger, contentColor = Color.White) {
+                        Text(notificationCount.toString())
+                    }
+                }
+            }
+        ) {
+            Icon(Icons.Default.Notifications, contentDescription = "Notifications", tint = colors.primary)
+        }
+
+        // 2. cap at 99+
+        BadgedBox(
+            badge = {
+                Badge(containerColor = colors.danger, contentColor = Color.White) {
+                    Text(if (messageCount &gt; 99) "99+" else messageCount.toString())
+                }
+            }
+        ) {
+            Icon(Icons.Default.Email, contentDescription = "Messages", tint = colors.primary)
+        }
+
+        // 3. dot only: Badge with no content
+        BadgedBox(
+            badge = { if (hasNewInCart) Badge(containerColor = colors.danger) }
+        ) {
+            Icon(Icons.Default.ShoppingCart, contentDescription = "Cart", tint = colors.primary)
+        }
+    }
+}</code></pre>
+  <p>Ở đây số đang viết cứng (<code>val notificationCount = 3</code>). Khi có API thật, dev làm data sẽ truyền số vào, chị
+  chỉ lo phần giao diện.</p>
+  <p>Cuối cùng, đặt chuông lên header: trong <code>AppTopBar</code> thêm <code>actions = { … }</code>, bên trong là
+  <code>IconButton(onClick = { })</code> bọc <code>BadgedBox</code> chuông số 3. Icon chuông lúc này nên bỏ
+  <code>tint</code> để tự lấy màu chữ của header.</p>
+
+  <p><strong>A7. Kiểm tra.</strong></p>
+  <ul>
+    <li>Đường kẻ mảnh 1dp, Dark Mode vẫn thấy nhưng không chói.</li>
+    <li>"OR" nằm chính giữa, hai đường kẻ dài bằng nhau.</li>
+    <li>Đường kẻ dọc chạy hết chiều cao khối thống kê.</li>
+    <li>Nhãn "Expired" dài hơn "Active" nhưng hai đầu vẫn tròn hẳn.</li>
+    <li>Đổi <code>notificationCount = 0</code>: chuông không còn badge. Đổi <code>messageCount = 5</code>: hiện số 5.</li>
+  </ul>
+
+  <h2>4. Part B: component</h2>
+  <p>Tạo file <code>ui/components/badge/AppBadge.kt</code> chứa 2 component.</p>
+
+  <p><strong>B1. <code>AppBadge</code></strong>: nhãn trạng thái, chính là <code>StatusBadge</code> ở A5 có thêm
+  <code>modifier</code>:</p>
+  <pre><code>@Composable
+fun AppBadge(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = colors.primary,
+) {
+    Text(
+        text = text,
+        color = color,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = modifier
+            .background(color.copy(alpha = 0.15f), RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 2.dp)
+    )
+}</code></pre>
+  <p>Chú ý chữ <code>modifier</code> viết thường ở dòng <code>modifier = modifier</code>: nối tiếp
+  <code>modifier</code> người dùng truyền vào, rồi mới thêm nền và padding. Đúng quy ước component chị đã làm từ
+  <code>AppCard</code>.</p>
+
+  <p><strong>B2. <code>AppIconBadge</code></strong>: icon bấm được, có số hoặc chấm:</p>
+  <pre><code>@Composable
+fun AppIconBadge(
+    icon: ImageVector,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    count: Int? = null,          // null or 0 = no number
+    showDot: Boolean = false,    // dot without a number
+    onClick: () -&gt; Unit = {},
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        BadgedBox(
+            badge = {
+                when {
+                    count != null &amp;&amp; count &gt; 0 -&gt; Badge(containerColor = colors.danger, contentColor = Color.White) {
+                        Text(if (count &gt; 99) "99+" else count.toString())
+                    }
+                    showDot -&gt; Badge(containerColor = colors.danger)
+                }
+            }
+        ) {
+            Icon(icon, contentDescription = contentDescription, tint = colors.primary)
+        }
+    }
+}</code></pre>
+  <p>Dùng thử trong <code>BadgePage</code>, thêm khối "Component" bên dưới:</p>
+  <pre><code>Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    AppBadge("Active")
+    AppBadge("Pending", color = colors.secondary)
+    AppBadge("Expired", color = colors.danger)
+}
+
+Row {
+    AppIconBadge(Icons.Default.Notifications, "Notifications", count = 3)
+    AppIconBadge(Icons.Default.Email, "Messages", count = 120)
+    AppIconBadge(Icons.Default.ShoppingCart, "Cart", showDot = true)
+}</code></pre>
+  <p>Viết <code>when { }</code> không có gì sau chữ <code>when</code> là cách viết gọn cho chuỗi
+  <code>if … else if …</code>: chạy nhánh đầu tiên đúng. Không nhánh nào đúng thì không có badge.</p>
+
+  <div class="callout ask">
+  <p><strong>Thử thách (tuỳ chọn):</strong></p>
+  <ul>
+    <li><strong>Badge trong <code>AppList</code>.</strong> Thêm <code>val badge: String? = null</code> vào
+    <code>AppListItem</code>. Nếu có thì hiện <code>AppBadge(item.badge)</code> ở cuối dòng, sau
+    <code>Text</code>. Ví dụ dòng "Messages" có badge "5".</li>
+    <li><strong>Đường kẻ thụt vào.</strong> Trong <code>AppList</code> dòng có ảnh, đường kẻ giữa các dòng thường bắt đầu
+    thẳng với chữ chứ không từ mép trái (kiểu iOS). Thử <code>HorizontalDivider(modifier = Modifier.padding(start = 52.dp))</code>
+    (ảnh 40dp + khoảng cách 12dp).</li>
+    <li><strong>Header dùng component.</strong> Thay <code>IconButton</code> + <code>BadgedBox</code> trên header bằng
+    <code>AppIconBadge</code>. Để icon theo màu header, thêm tham số <code>tint: Color = colors.primary</code>.</li>
+  </ul>
+  <p>Báo "xong A2", "xong A5"… hoặc "xong bài 20" là em xem lại code.</p>
+  </div>
+
+  <h2>5. Kiểm tra nhanh</h2>
+  <div class="quiz">
+    <div class="q">1. <code>RoundedCornerShape(50)</code> và <code>RoundedCornerShape(50.dp)</code> khác nhau thế nào?</div>
+    <div class="options">
+      <button class="opt" data-correct="true" data-feedback="Đúng: không có .dp là phần trăm. 50% luôn tròn hẳn hai đầu dù nhãn cao bao nhiêu.">Không có <code>.dp</code> là 50%, luôn tròn hẳn; có <code>.dp</code> là bo đúng 50dp</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: số không có .dp được hiểu là phần trăm, không phải pixel.">Giống hệt nhau</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: build được bình thường, đây là hai cách viết hợp lệ.">Cách không có <code>.dp</code> bị lỗi build</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">2. Nhãn trạng thái viết <code>.padding(...)</code> <strong>trước</strong> <code>.background(...)</code> thì trông thế nào?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: thứ tự Modifier có ý nghĩa.">Không khác gì</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: padding trước background giống margin. Nền chỉ ôm sát chữ, phần đệm thành khoảng trống trong suốt bên ngoài.">Nền chỉ ôm sát chữ, padding thành khoảng trống bên ngoài</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: chữ vẫn hiện, chỉ là nền nhỏ lại.">Chữ biến mất</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">3. <code>Badge()</code> không có gì bên trong sẽ hiện ra cái gì?</div>
+    <div class="options">
+      <button class="opt" data-correct="true" data-feedback="Đúng: Badge không có nội dung là chấm nhỏ, hay dùng cho 'có cái mới' mà không cần đếm.">Một chấm nhỏ</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: không tự hiện số 0.">Số 0</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: vẫn hiện, ở dạng chấm nhỏ. Muốn ẩn hẳn thì không gọi Badge.">Không hiện gì</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="callout source">
+  <p><strong>Đọc thêm (nguồn chính thức):</strong>
+  <a href="https://developer.android.com/develop/ui/compose/components/divider">Divider</a>:
+  <code>HorizontalDivider</code>, <code>VerticalDivider</code>.
+  <a href="https://developer.android.com/develop/ui/compose/components/badges">Badges</a>:
+  <code>BadgedBox</code>, <code>Badge</code>.</p>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="0019-list-ul-li.html">← Bài 19</a>
+    <a href="../reference/lo-trinh-ui.html">Lộ trình →</a>
+  </div>
+</div>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

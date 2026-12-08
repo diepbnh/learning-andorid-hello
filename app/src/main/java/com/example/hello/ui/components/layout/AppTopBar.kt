@@ -16,8 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopBar(
@@ -40,7 +38,7 @@ fun AppTopBar(
                 text = title,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.SemiBold
-                )
+            )
         },
         navigationIcon = navigationIcon,//left nav
         actions = actions,//right nav
@@ -53,3 +51,6 @@ fun AppTopBar(
         )
     )
 }
+//use common Shared size for all header icons: change here to update
+//  every page
+val AppTopBarIconSize = 30.dp

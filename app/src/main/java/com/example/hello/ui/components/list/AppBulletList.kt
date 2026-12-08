@@ -46,6 +46,7 @@ fun AppBulletList(
             ) {
                 Box(
                     modifier = Modifier
+                    .width(24.dp)
                         .height(24.dp),
                     contentAlignment = Alignment.CenterStart
                 ) {

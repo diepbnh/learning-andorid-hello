@@ -83,6 +83,13 @@ class MainActivity : ComponentActivity() {
                     composable(route = "list_item") {
                         ListItemPage(modifier = Modifier.fillMaxSize(), navController = navController)
                     }
+                    composable(route = "list") {
+                        ListPage(modifier = Modifier.fillMaxSize(), navController = navController)
+                    }
+                    composable(route = "badge") {
+                        BadgePage(modifier = Modifier.fillMaxSize(), navController = navController)
+                    }
+
 
 
                 }

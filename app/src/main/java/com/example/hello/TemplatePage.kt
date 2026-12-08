@@ -241,6 +241,24 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("carousel")
                         })
+                    Spacer(modifier = Modifier.width(15.dp))
+                    Text(
+                        text = "Tabs",
+                        textDecoration = TextDecoration.Underline,
+                        style = titleMedium,
+                        color = colors.primary,
+                        modifier = Modifier.clickable {
+                            navController.navigate("tabs")
+                        })
+                    Spacer(modifier = Modifier.width(15.dp))
+                    Text(
+                        text = "Badge",
+                        textDecoration = TextDecoration.Underline,
+                        style = titleMedium,
+                        color = colors.primary,
+                        modifier = Modifier.clickable {
+                            navController.navigate("badge")
+                        })
                 }
                 Spacer(
                     modifier = Modifier.height(25.dp)
@@ -258,12 +276,12 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         })
                     Spacer(modifier = Modifier.width(15.dp))
                     Text(
-                        text = "Carousel",
+                        text = "List text",
                         textDecoration = TextDecoration.Underline,
                         style = titleMedium,
                         color = colors.primary,
                         modifier = Modifier.clickable {
-                            navController.navigate("carousel")
+                            navController.navigate("list")
                         })
                 }
 

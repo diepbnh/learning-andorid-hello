@@ -6,10 +6,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="../assets/lesson-style.css">
 <style>
-  table { width: 100%; border-collapse: collapse; margin: 1rem 0 2rem; font-size: 0.92rem; }
+  /* fixed layout: columns keep their share of the page width, long code wraps instead of pushing the table wider */
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 1rem 0 2rem; font-size: 0.92rem; line-height: 1.55; }
   th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
   th { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
-  td code { white-space: nowrap; }
+  th:nth-child(1) { width: 26%; }
+  th:nth-child(2) { width: 36%; }
+  th:nth-child(3) { width: 38%; }
+  td code { white-space: normal; overflow-wrap: anywhere; font-size: 0.85em; }
+  /* reference page: tables get a wider page, running text keeps the normal reading width */
+  .page { max-width: 1120px; }
+  .page > p, .page > .callout, .page > h1 { max-width: var(--measure); }
+  /* phone + tablet portrait: 3 columns are too narrow, so each row becomes a stacked block (web → Compose → note) */
+  @media (max-width: 820px) {
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr:first-child { display: none; }                 /* column headers */
+    tr { padding: 0.7rem 0; border-bottom: 1px solid var(--rule); }
+    td { border: 0; padding: 0.15rem 0; }
+    td:nth-child(2)::before { content: "→ "; color: var(--ink-soft); }
+    td:nth-child(3) { color: var(--ink-soft); font-size: 0.85rem; }
+  }
 </style>
 </head>
 <body>
@@ -60,7 +76,19 @@
     <tr>
       <td><code>margin</code> quanh 1 phần tử</td>
       <td><code>Modifier.padding(...)</code></td>
-      <td>Compose không phân biệt margin/padding — chỉ có <code>padding</code> trên Modifier của chính phần tử, hoặc dùng <code>Spacer</code> giữa hai phần tử.</td>
+      <td>Compose không có <code>margin</code>, chỉ có <code>padding</code>. <code>padding</code> đứng <strong>trước</strong>
+      <code>background</code> thì giống margin. Giữa hai phần tử thì dùng <code>Spacer</code>. Xem mục
+      <a href="#modifier-order">Thứ tự Modifier</a>.</td>
+    </tr>
+    <tr>
+      <td><code>padding</code> bên trong nền màu</td>
+      <td><code>Modifier.background(color).padding(16.dp)</code></td>
+      <td><code>padding</code> đứng <strong>sau</strong> <code>background</code> thì phần đệm được tô màu, giống CSS padding.</td>
+    </tr>
+    <tr>
+      <td><code>background</code> + <code>border-radius</code></td>
+      <td><code>Modifier.background(color, RoundedCornerShape(8.dp))</code><br><code>Modifier.background(color, CircleShape)</code></td>
+      <td>Truyền shape thẳng vào <code>background</code>. Không viết <code>.background(color).clip(...)</code>: nền đã vẽ vuông rồi, <code>clip</code> tới sau không cắt được.</td>
     </tr>
     <tr>
       <td><code>border-radius</code> + <code>overflow: hidden</code></td>
@@ -73,6 +101,53 @@
       <td>—</td>
     </tr>
   </table>
+
+  <h2 id="modifier-order">Thứ tự Modifier</h2>
+  <p>CSS không quan tâm thứ tự thuộc tính. Compose thì <strong>có</strong>: đọc chuỗi Modifier <strong>từ trên xuống, như từ
+  ngoài vào trong</strong>. Mỗi Modifier áp dụng lên phần còn lại bên trong nó.</p>
+  <table>
+    <tr><th>Muốn</th><th>Viết</th><th>Vì sao</th></tr>
+    <tr>
+      <td>Có cả margin lẫn padding</td>
+      <td><code>.padding(8.dp)</code><br><code>.background(color, RoundedCornerShape(8.dp))</code><br><code>.padding(16.dp)</code></td>
+      <td><code>padding</code> ngoài cùng (trước <code>background</code>) = margin 8. <code>padding</code> sau <code>background</code> = padding 16, có tô màu.</td>
+    </tr>
+    <tr>
+      <td>Đẩy icon xuống mà <strong>không</strong> làm icon nhỏ lại</td>
+      <td><code>.padding(top = 2.dp)</code><br><code>.size(20.dp)</code></td>
+      <td>Chừa 2dp trống trước, phần bên trong mới là icon 20dp. Tổng cao 22dp.</td>
+    </tr>
+    <tr>
+      <td>❌ Viết ngược</td>
+      <td><code>.size(20.dp)</code><br><code>.padding(top = 3.dp)</code></td>
+      <td>Khung cố định 20dp trước, padding ăn vào bên trong, icon chỉ còn 17dp. Giống CSS <code>box-sizing: border-box</code>.</td>
+    </tr>
+    <tr>
+      <td>Bo góc ảnh / nội dung bên trong</td>
+      <td><code>.clip(RoundedCornerShape(8.dp))</code><br><code>.border(2.dp, color, RoundedCornerShape(8.dp))</code></td>
+      <td><code>clip</code> chỉ cắt những gì đứng <strong>sau</strong> nó, nên phải đặt đầu chuỗi. <code>border</code> sau <code>clip</code> thì viền đi đúng theo góc bo.</td>
+    </tr>
+    <tr>
+      <td>❌ Chấm bị vuông</td>
+      <td><code>.background(color)</code><br><code>.clip(CircleShape)</code></td>
+      <td>Nền vẽ vuông trước, <code>clip</code> tới sau nên không cắt được. Sửa: <code>.background(color, CircleShape)</code>.</td>
+    </tr>
+    <tr>
+      <td>Chấm tròn 12dp</td>
+      <td><code>.size(12.dp)</code><br><code>.background(color, CircleShape)</code></td>
+      <td><code>size</code> và <code>background</code> đổi chỗ cho nhau vẫn ra kết quả giống nhau. Chỉ khác khi có <code>padding</code> chen vào giữa.</td>
+    </tr>
+    <tr>
+      <td>Gợn sóng khi bấm bo theo góc</td>
+      <td><code>.clip(shape)</code><br><code>.clickable { }</code></td>
+      <td><code>clickable</code> sau <code>clip</code> thì hiệu ứng bấm cũng bị bo, không lòi ra hình vuông.</td>
+    </tr>
+  </table>
+  <div class="callout">
+  <p><strong>Quy tắc nhanh:</strong> <code>padding</code> trước <code>background</code> giống margin, sau
+  <code>background</code> giống padding. <code>padding</code> trước <code>size</code> là đẩy đi, sau <code>size</code> là
+  bóp nhỏ lại. <code>clip</code> luôn đứng trước thứ cần bo góc.</p>
+  </div>
 
   <h2>Layout</h2>
   <table>
