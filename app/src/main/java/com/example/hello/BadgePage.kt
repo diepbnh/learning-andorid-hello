@@ -34,6 +34,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.hello.ui.components.badge.AppBadge
+import com.example.hello.ui.components.badge.AppBadgeColor
 import com.example.hello.ui.components.card.AppCard
 import com.example.hello.ui.components.layout.AppPage
 import com.example.hello.ui.components.layout.AppTopBar
@@ -43,55 +45,50 @@ import com.example.hello.ui.theme.colors
 @Composable
 fun BadgePage(modifier: Modifier = Modifier, navController: NavController) {
     AppPage(
-        modifier = modifier,
-        scrollable = true,
-        topBar = {
-            AppTopBar(
-                title = "Badge",
-                navigationIcon = {
-                    IconButton(
-                        onClick = { navController.popBackStack() }
-                    ) {
+        modifier = modifier, scrollable = true, topBar = {
+            AppTopBar(title = "Badge", navigationIcon = {
+                IconButton(
+                    onClick = { navController.popBackStack() }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        modifier = Modifier.size(AppTopBarIconSize)
+                    )
+                }
+            }, actions = {
+                IconButton(
+                    onClick = { navController.navigate("home") }) {
+                    BadgedBox(
+                        badge = {
+                            Badge(
+                                containerColor = colors.danger, modifier = Modifier.size(10.dp)
+
+                            )
+                        }) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            imageVector = Icons.Default.Notifications,
+                            contentDescription = "Notifications",
                             modifier = Modifier.size(AppTopBarIconSize)
                         )
                     }
-                },
-                actions = {
-                    IconButton(
-                        onClick = { navController.navigate("home") }
-                    ) {
-                        BadgedBox(
-                            badge = {
-                                Badge(
-                                    containerColor = colors.danger,
-                                    contentColor = colors.white,
-                                   modifier = Modifier
-                                       .size(10.dp)
-
-                                )
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notifications",
-                                modifier = Modifier.size(AppTopBarIconSize)
-                            )
-                        }
-                    }
                 }
+            }
 
             )
-        }
-    ) {
+        }) {
         //show group component
         DividerDemo()
         OrDivider()
         StatusGroup()
         GroupStatusBadge()
         GroupIconBadge()
+        Spacer(modifier = Modifier.height(20.dp))
+        Text(
+            text = "Component Badge:",
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+        )
+        GroupBadge()
     }
 
 }
@@ -102,21 +99,15 @@ private fun DividerDemo() {
     Spacer(modifier = Modifier.height(20.dp))
     Text("Profile")
     HorizontalDivider(
-        modifier = Modifier.padding(vertical = 12.dp),
-        thickness = 1.dp,
-        color = colors.light
+        modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = colors.light
     )
     Text("Settings")
     HorizontalDivider(
-        modifier = Modifier.padding(vertical = 12.dp),
-        thickness = 1.dp,
-        color = colors.light
+        modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = colors.light
     )
     Text("Help")
     HorizontalDivider(
-        modifier = Modifier.padding(vertical = 12.dp),
-        thickness = 1.dp,
-        color = colors.light
+        modifier = Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = colors.light
     )
 
 }
@@ -127,17 +118,14 @@ private fun OrDivider() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         HorizontalDivider(
-            modifier = Modifier.weight(1f),
-            thickness = 1.dp,
-            color = colors.primary
+            modifier = Modifier.weight(1f), thickness = 1.dp, color = colors.primary
         )
-        Text("OR", modifier = Modifier.padding(horizontal = 12.dp))
+        Text("OR OR OR", modifier = Modifier.padding(horizontal = 12.dp))
         HorizontalDivider(
-            modifier = Modifier.weight(1f),
-            thickness = 1.dp,
-            color = colors.primary
+            modifier = Modifier.weight(1f), thickness = 1.dp, color = colors.primary
         )
     }
+    Spacer(modifier = Modifier.height(20.dp))
 
 }
 
@@ -151,8 +139,7 @@ private fun StatusGroup() {
             .background(colors.primary, RoundedCornerShape(30.dp))
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
-    )
-    {
+    ) {
         StatusGroupText(value = "12", label = "New", modifier = Modifier.weight(1f))
         VerticalDivider(color = colors.white)
         StatusGroupText(value = "2", label = "Unread", modifier = Modifier.weight(1f))
@@ -160,24 +147,17 @@ private fun StatusGroup() {
         StatusGroupText(value = "10", label = "Total", modifier = Modifier.weight(1f))
 
     }
-    Spacer(modifier = Modifier.height(15.dp))
+    Spacer(modifier = Modifier.height(20.dp))
 }
 
 @Composable
 private fun StatusGroupText(value: String, label: String, modifier: Modifier) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally)
-    {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = value,
-            fontWeight = FontWeight.Bold,
-            color = colors.white,
-            lineHeight = 20.sp
+            text = value, fontWeight = FontWeight.Bold, color = colors.white, lineHeight = 20.sp
         )
         Text(
-            text = label,
-            color = colors.white,
-            fontSize = 12.sp,
-            lineHeight = 20.sp
+            text = label, color = colors.white, fontSize = 12.sp, lineHeight = 20.sp
         )
 
     }
@@ -219,8 +199,7 @@ private fun GroupStatusBadge() {
     Spacer(modifier = Modifier.height(20.dp))
     AppCard {
         Row(
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
 
@@ -243,8 +222,7 @@ private fun GroupIconBadge() {
     Spacer(modifier = Modifier.height(20.dp))
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceEvenly
+        modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         BadgedBox(
             badge = {
@@ -255,8 +233,7 @@ private fun GroupIconBadge() {
                 ) {
                     Text("9", fontSize = 11.sp)
                 }
-            }
-        ) {
+            }) {
             Icon(
                 imageVector = Icons.Default.Notifications,
                 contentDescription = "Notifications",
@@ -270,12 +247,10 @@ private fun GroupIconBadge() {
                     containerColor = colors.danger,
                     contentColor = colors.white,
                     modifier = Modifier.offset(x = 4.dp, y = (-4).dp)
-                )
-                {
+                ) {
                     Text("99+", fontSize = 11.sp)
                 }
-            }
-        ) {
+            }) {
             Icon(
                 imageVector = Icons.Default.Email,
                 contentDescription = "Email",
@@ -286,8 +261,7 @@ private fun GroupIconBadge() {
         BadgedBox(
             badge = {
                 Badge(containerColor = colors.danger)
-            }
-        ) {
+            }) {
             Icon(
                 imageVector = Icons.Default.ShoppingCart,
                 contentDescription = "Shop cart",
@@ -297,4 +271,20 @@ private fun GroupIconBadge() {
         }
 
     }
+}
+
+@Composable
+private fun GroupBadge(){
+    Spacer(modifier = Modifier.height(20.dp))
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        AppBadge(text="Pending", color = AppBadgeColor.Light)
+        AppBadge("Active")
+        AppBadge("Expired", color = AppBadgeColor.Danger)
+        AppBadge("Pending", color = AppBadgeColor.Secondary)
+    }
+
 }

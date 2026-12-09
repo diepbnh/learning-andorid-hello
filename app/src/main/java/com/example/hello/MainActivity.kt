@@ -89,6 +89,10 @@ class MainActivity : ComponentActivity() {
                     composable(route = "badge") {
                         BadgePage(modifier = Modifier.fillMaxSize(), navController = navController)
                     }
+                    composable(route = "tabs") {
+                        TabsPage(modifier = Modifier.fillMaxSize(), navController = navController)
+                    }
+
 
 
 

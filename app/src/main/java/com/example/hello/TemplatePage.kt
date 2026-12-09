@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
@@ -22,7 +23,6 @@ import com.example.hello.ui.components.textfield.AppFormField
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
@@ -80,9 +80,10 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                     modifier = Modifier.height(25.dp)
                 )
 
-                //row
-                Row(
-                    modifier = Modifier.fillMaxWidth()
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(15.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
                         text = "Profile",
@@ -99,7 +100,6 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                             }
 
                     )
-                    Spacer(modifier = Modifier.width(15.dp))
                     Text(
                         text = "Table",
                         textDecoration = TextDecoration.Underline,
@@ -108,9 +108,7 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("table")
                         }
-
                     )
-                    Spacer(modifier = Modifier.width(15.dp))
                     Text(
                         text = "Card",
                         textDecoration = TextDecoration.Underline,
@@ -119,7 +117,6 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("card")
                         })
-                    Spacer(modifier = Modifier.width(15.dp))
                     Text(
                         text = "Login",
                         textDecoration = TextDecoration.Underline,
@@ -128,21 +125,14 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("login")
                         })
-                }
-
-                Spacer(modifier = Modifier.height(15.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
                     Text(
-                        text = "ToggleButton",
+                        text = "Toggle Button",
                         textDecoration = TextDecoration.Underline,
                         style = titleMedium,
                         color = colors.primary,
                         modifier = Modifier.clickable {
                             navController.navigate("toggle_button")
                         })
-                    Spacer(modifier = Modifier.width(15.dp))
                     Text(
                         text = "Dialog",
                         textDecoration = TextDecoration.Underline,
@@ -151,7 +141,6 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("dialog")
                         })
-                    Spacer(modifier = Modifier.width(15.dp))
                     Text(
                         text = "Card 2",
                         textDecoration = TextDecoration.Underline,
@@ -160,13 +149,6 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("card2")
                         })
-                }
-                Spacer(
-                    modifier = Modifier.height(25.dp)
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
                     Text(
                         text = "Checkbox and Switch",
                         textDecoration = TextDecoration.Underline,
@@ -175,7 +157,6 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("checkbox")
                         })
-                    Spacer(modifier = Modifier.width(15.dp))
                     Text(
                         text = "Radio",
                         textDecoration = TextDecoration.Underline,
@@ -184,13 +165,6 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("radio")
                         })
-                }
-                Spacer(
-                    modifier = Modifier.height(25.dp)
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
                     Text(
                         text = "Checkbox",
                         textDecoration = TextDecoration.Underline,
@@ -199,7 +173,6 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("checkbox")
                         })
-                    Spacer(modifier = Modifier.width(15.dp))
                     Text(
                         text = "Dialog",
                         textDecoration = TextDecoration.Underline,
@@ -208,7 +181,7 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("dialog")
                         })
-                    Spacer(modifier = Modifier.width(15.dp))
+
                     Text(
                         text = "Dropdown list",
                         textDecoration = TextDecoration.Underline,
@@ -217,13 +190,7 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("dropdown")
                         })
-                }
-                Spacer(
-                    modifier = Modifier.height(25.dp)
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+
                     Text(
                         text = "Slider",
                         textDecoration = TextDecoration.Underline,
@@ -232,7 +199,7 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("slider")
                         })
-                    Spacer(modifier = Modifier.width(15.dp))
+
                     Text(
                         text = "Carousel",
                         textDecoration = TextDecoration.Underline,
@@ -241,16 +208,16 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("carousel")
                         })
-                    Spacer(modifier = Modifier.width(15.dp))
+
                     Text(
-                        text = "Tabs",
+                        text = "Tabs & Segment",
                         textDecoration = TextDecoration.Underline,
                         style = titleMedium,
                         color = colors.primary,
                         modifier = Modifier.clickable {
                             navController.navigate("tabs")
                         })
-                    Spacer(modifier = Modifier.width(15.dp))
+
                     Text(
                         text = "Badge",
                         textDecoration = TextDecoration.Underline,
@@ -259,13 +226,6 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("badge")
                         })
-                }
-                Spacer(
-                    modifier = Modifier.height(25.dp)
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
                     Text(
                         text = "List item",
                         textDecoration = TextDecoration.Underline,
@@ -274,7 +234,7 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("list_item")
                         })
-                    Spacer(modifier = Modifier.width(15.dp))
+
                     Text(
                         text = "List text",
                         textDecoration = TextDecoration.Underline,
@@ -348,12 +308,9 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         onClick = { ThemeManager.setDarkMode(true) },
                         modifier = Modifier.weight(1f),
                         backgroundColor = colors.primary,
-
-                        )
+                    )
                 }
-
             }
         }
     }
-
 }

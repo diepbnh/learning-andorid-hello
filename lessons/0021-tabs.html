@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Bài 21 · Tabs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/lesson-style.css">
+<style>
+  /* lesson 21 mockup blocks (1dp ≈ 0.75px) */
+  .m-tbrow { display: flex; border-bottom: 1px solid var(--app-light); }
+  .m-tbrow.scroll { overflow-x: auto; scrollbar-width: none; }
+  .m-tbrow.scroll .m-tb { flex: none; padding: 0 10px; }
+  .m-tb { flex: 1; height: 30px; display: flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 10px; font-weight: 600; color: color-mix(in srgb, var(--app-text) 60%, transparent); cursor: pointer; position: relative; }
+  .m-tb.on { color: var(--app-primary); }
+  .m-tb.on span:first-child::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: var(--app-primary); border-radius: 2px 2px 0 0; }
+  .m-tb span:first-child { position: relative; height: 100%; display: flex; align-items: center; }
+  .m-count { font-size: 8px; font-weight: 600; padding: 0 5px; line-height: 12px; border-radius: 99px;
+    color: var(--app-danger); background: color-mix(in srgb, var(--app-danger) 15%, transparent); }
+  .m-panel { background: var(--app-surface); border-radius: 12px; padding: 10px 11px; margin-top: 8px; font-size: 10px; }
+  .m-seg { display: flex; background: var(--app-light); border-radius: 99px; padding: 3px; }
+  .m-seg span { flex: 1; text-align: center; font-size: 10px; font-weight: 600; line-height: 22px; border-radius: 99px; cursor: pointer; }
+  .m-seg span.on { background: var(--app-primary); color: #fff; }
+  .mockup.dark .m-seg span.on { color: #000; }
+  .m-pager { display: flex; gap: 12px; overflow: hidden; margin-top: 8px; }
+  .m-page { flex: none; width: 100%; height: 60px; border-radius: 12px; background: var(--app-surface);
+    display: flex; align-items: center; justify-content: center; font-size: 10px; }
+  .m-page.peek { width: 30%; opacity: 0.5; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">Bài 21 · <a href="../reference/lo-trinh-ui.html">Lộ trình</a></div>
+  <h1>Tabs: đổi nội dung trong cùng một trang</h1>
+
+  <div class="callout">
+  <p>Tabs là hàng chữ ngay dưới header, bấm vào thì nội dung bên dưới đổi theo mà vẫn ở nguyên trang. Bên Ionic là
+  <code>ion-segment</code>, bên web là <code>.nav-tabs</code>. Bài này làm 4 kiểu hay gặp:</p>
+  <ul>
+    <li><strong>Tab gạch chân</strong>: kiểu chuẩn, có thêm số đếm (Orders <span style="color:#ec5b5b">3</span>). Compose có sẵn
+    <code>PrimaryTabRow</code> + <code>Tab</code>.</li>
+    <li><strong>Tab cuộn ngang</strong>: nhiều danh mục, không đủ chỗ thì vuốt ngang. Dùng <code>PrimaryScrollableTabRow</code>.</li>
+    <li><strong>Segment</strong> (nút bo tròn kiểu iOS): Day / Week / Month. Compose <strong>không có sẵn</strong>, chị tự làm bằng
+    <code>Row</code> + <code>Text</code>, đúng những gì chị đã học ở bài badge.</li>
+    <li><strong>Vuốt để đổi tab</strong>: vuốt nội dung sang trái thì tab cũng đổi theo. Ghép tab với
+    <code>HorizontalPager</code> mà chị đã dùng ở bài Carousel.</li>
+  </ul>
+  <p><strong>Part A</strong>: trang <code>TabsPage</code> có 4 khối, viết thẳng trong trang. <strong>Part B</strong>: tách
+  thành <code>AppTabs</code> và <code>AppSegment</code>.</p>
+  </div>
+
+  <h2>Kết quả mong đợi</h2>
+  <p>Trang <strong>Tabs</strong> mở từ link "Tabs" có sẵn trong <code>TemplatePage</code>, có nút Back. Hình dưới
+  <strong>bấm thử được</strong>: chị bấm vào tab để xem nội dung đổi.</p>
+
+  <div class="mockup-row">
+    <figure class="mockup">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Tabs</span><span class="m-ib"></span></div>
+        <div class="m-scroll">
+          <div class="m-sec">1 · Tab gạch chân</div>
+          <div class="m-tbrow" data-group="basic">
+            <div class="m-tb on" data-panel="Product overview: specs, price and photos."><span>Overview</span></div>
+            <div class="m-tb" data-panel="You have 3 orders waiting for delivery."><span>Orders</span><span class="m-count">3</span></div>
+            <div class="m-tb" data-panel="12 customer reviews, average 4.5 ★"><span>Reviews</span><span class="m-count">12</span></div>
+          </div>
+          <div class="m-panel">Product overview: specs, price and photos.</div>
+          <div class="m-sec">2 · Tab cuộn ngang</div>
+          <div class="m-tbrow scroll" data-group="scroll">
+            <div class="m-tb on"><span>All</span></div><div class="m-tb"><span>Phones</span></div><div class="m-tb"><span>Laptops</span></div>
+            <div class="m-tb"><span>Tablets</span></div><div class="m-tb"><span>Watches</span></div><div class="m-tb"><span>Audio</span></div><div class="m-tb"><span>Cameras</span></div>
+          </div>
+          <div class="m-sec">3 · Segment</div>
+          <div class="m-seg"><span class="on">Day</span><span>Week</span><span>Month</span></div>
+          <div class="m-sec">4 · Vuốt để đổi tab</div>
+          <div class="m-tbrow" data-group="swipe">
+            <div class="m-tb on"><span>Photos</span></div><div class="m-tb"><span>Videos</span></div><div class="m-tb"><span>Files</span></div>
+          </div>
+          <div class="m-pager"><div class="m-page">Photos page</div><div class="m-page peek">Videos</div></div>
+        </div>
+        <div class="m-home-indicator"></div>
+      </div>
+      <figcaption>Light Mode</figcaption>
+    </figure>
+    <figure class="mockup dark">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Tabs</span><span class="m-ib"></span></div>
+        <div class="m-scroll">
+          <div class="m-sec">1 · Tab gạch chân</div>
+          <div class="m-tbrow" data-group="basic">
+            <div class="m-tb on" data-panel="Product overview: specs, price and photos."><span>Overview</span></div>
+            <div class="m-tb" data-panel="You have 3 orders waiting for delivery."><span>Orders</span><span class="m-count">3</span></div>
+            <div class="m-tb" data-panel="12 customer reviews, average 4.5 ★"><span>Reviews</span><span class="m-count">12</span></div>
+          </div>
+          <div class="m-panel">Product overview: specs, price and photos.</div>
+          <div class="m-sec">2 · Tab cuộn ngang</div>
+          <div class="m-tbrow scroll" data-group="scroll">
+            <div class="m-tb on"><span>All</span></div><div class="m-tb"><span>Phones</span></div><div class="m-tb"><span>Laptops</span></div>
+            <div class="m-tb"><span>Tablets</span></div><div class="m-tb"><span>Watches</span></div><div class="m-tb"><span>Audio</span></div><div class="m-tb"><span>Cameras</span></div>
+          </div>
+          <div class="m-sec">3 · Segment</div>
+          <div class="m-seg"><span class="on">Day</span><span>Week</span><span>Month</span></div>
+          <div class="m-sec">4 · Vuốt để đổi tab</div>
+          <div class="m-tbrow" data-group="swipe">
+            <div class="m-tb on"><span>Photos</span></div><div class="m-tb"><span>Videos</span></div><div class="m-tb"><span>Files</span></div>
+          </div>
+          <div class="m-pager"><div class="m-page">Photos page</div><div class="m-page peek">Videos</div></div>
+        </div>
+        <div class="m-home-indicator"></div>
+      </div>
+      <figcaption>Dark Mode</figcaption>
+    </figure>
+  </div>
+  <p class="mockup-note">Chú ý khi so sánh: hàng tab nền trong suốt (thấy nền trang), cao 48dp. Tab đang chọn chữ
+  <code>colors.primary</code>, gạch chân dày 3dp, <strong>dài bằng chữ</strong> chứ không bằng cả ô tab. Tab chưa chọn chữ
+  <code>colors.text</code> mờ 60%. Dưới hàng tab có đường kẻ 1dp <code>colors.light</code>. Số đếm dùng lại
+  <code>AppBadge</code> kiểu Danger, ẩn khi bằng 0. Segment: nền <code>colors.light</code> bo tròn, đệm 4dp, ô đang chọn
+  nền <code>colors.primary</code> chữ <code>colors.white</code>. Khối vuốt: nội dung cao 120dp, nền
+  <code>colors.backgroundCard</code>, bo 16dp.</p>
+
+  <h2>1. So với web</h2>
+  <pre><code>&lt;ion-segment value="overview"&gt;              var selectedTab by remember { mutableIntStateOf(0) }
+  &lt;ion-segment-button value="overview"&gt;     PrimaryTabRow(selectedTabIndex = selectedTab) {
+    Overview                                     Tab(selected = selectedTab == 0,
+  &lt;/ion-segment-button&gt;                              onClick = { selectedTab = 0 },
+  ...                                                text = { Text("Overview") })
+&lt;/ion-segment&gt;                                    ...
+                                              }
+&lt;div *ngIf="tab === 'overview'"&gt;...&lt;/div&gt;     when (selectedTab) {
+&lt;div *ngIf="tab === 'orders'"&gt;...&lt;/div&gt;           0 -&gt; Text("Overview content")
+                                                  1 -&gt; Text("Orders content")
+                                              }</code></pre>
+  <p>Giống Angular: một biến nhớ tab đang chọn, bấm tab thì đổi biến, phần nội dung dùng <code>when</code> (như
+  <code>*ngIf</code> / <code>@switch</code>) để hiện đúng khối.</p>
+
+  <h2>2. Những điều mới</h2>
+  <table>
+    <tr><th>Thứ mới</th><th>Dùng để</th></tr>
+    <tr><td><code>mutableIntStateOf(0)</code></td><td>giống <code>mutableStateOf(0)</code> nhưng dành riêng cho số nguyên, nhẹ hơn. Lưu <strong>vị trí</strong> tab đang chọn (0, 1, 2…)</td></tr>
+    <tr><td><code>PrimaryTabRow(selectedTabIndex) { }</code></td><td>hàng tab chia đều chiều rộng, tự vẽ gạch chân dưới tab đang chọn và tự trượt gạch chân khi đổi tab</td></tr>
+    <tr><td><code>Tab(selected, onClick, text)</code></td><td>một ô tab. <code>text</code> nhận một khối Composable, nên đặt được cả <code>Row</code> có chữ + badge</td></tr>
+    <tr><td><code>list.forEachIndexed { index, item -&gt; }</code></td><td>lặp qua danh sách, có cả vị trí (<code>index</code>) và giá trị (<code>item</code>). Giống <code>*ngFor="let t of tabs; let i = index"</code></td></tr>
+    <tr><td><code>TabRowDefaults.PrimaryIndicator(...)</code></td><td>gạch chân. Phải tự khai báo lại để đổi màu theo <code>colors.primary</code> của app</td></tr>
+    <tr><td><code>PrimaryScrollableTabRow</code></td><td>giống <code>PrimaryTabRow</code> nhưng tab không chia đều mà rộng theo chữ, thừa thì cuộn ngang</td></tr>
+    <tr><td><code>pagerState.animateScrollToPage(index)</code></td><td>bảo pager trượt tới trang <code>index</code>. Phải gọi trong <code>scope.launch { }</code> vì nó chạy animation mất một lúc</td></tr>
+  </table>
+
+  <h2>3. Part A: làm từng bước</h2>
+
+  <p><strong>A1. Tạo trang.</strong> Làm giống <code>BadgePage</code>:</p>
+  <ul>
+    <li>Tạo <code>TabsPage.kt</code>: <code>AppPage(scrollable = true)</code> + <code>AppTopBar(title = "Tabs")</code>, nút Back
+    gọi <code>navController.popBackStack()</code>.</li>
+    <li>Thêm route <code>"tabs"</code> trong <code>MainActivity</code>, ngay sau route <code>"badge"</code>.</li>
+    <li>Link "Tabs" trong <code>TemplatePage</code> <strong>đã có sẵn</strong> và đang gọi <code>navigate("tabs")</code>, chị
+    không cần thêm. Trước đây bấm vào sẽ crash vì chưa có route. Làm xong A1 bấm vào sẽ mở được trang.</li>
+  </ul>
+
+  <p><strong>A2. Tab gạch chân.</strong> Thêm <code>BasicTabs()</code> dưới tiêu đề "Tabs:":</p>
+  <pre><code>@Composable
+private fun BasicTabs() {
+    val tabs = listOf("Overview", "Orders", "Reviews")
+    var selectedTab by remember { mutableIntStateOf(0) }   // 0 = first tab
+
+    PrimaryTabRow(
+        selectedTabIndex = selectedTab,
+        containerColor = Color.Transparent,                // show page background
+        contentColor = colors.primary,
+        indicator = {
+            TabRowDefaults.PrimaryIndicator(
+                modifier = Modifier.tabIndicatorOffset(selectedTab, matchContentSize = true),
+                width = Dp.Unspecified,                    // line as wide as the text
+                color = colors.primary
+            )
+        },
+        divider = { HorizontalDivider(color = colors.light) }
+    ) {
+        tabs.forEachIndexed { index, title -&gt;
+            Tab(
+                selected = selectedTab == index,
+                onClick = { selectedTab = index },
+                text = { Text(title) },
+                selectedContentColor = colors.primary,
+                unselectedContentColor = colors.text.copy(alpha = 0.6f)
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(12.dp))
+    AppCard {
+        when (selectedTab) {
+            0 -&gt; Text("Product overview: specs, price and photos.")
+            1 -&gt; Text("You have 3 orders waiting for delivery.")
+            else -&gt; Text("12 customer reviews, average 4.5 ★")
+        }
+    }
+}</code></pre>
+  <p>Đọc từ trên xuống:</p>
+  <ul>
+    <li><code>selectedTab</code> nhớ tab đang chọn. Bấm tab nào thì <code>onClick</code> gán <code>selectedTab = index</code>,
+    Compose vẽ lại: gạch chân trượt sang tab mới, <code>when</code> đổi nội dung trong card.</li>
+    <li><code>indicator</code>: mặc định gạch chân lấy màu của MaterialTheme, không phải <code>colors.primary</code> của
+    app. Vì vậy phải khai báo lại để đổi màu. <code>matchContentSize = true</code> + <code>width = Dp.Unspecified</code>
+    làm gạch chân dài bằng chữ.</li>
+    <li><code>when</code> có nhánh <code>else</code> vì <code>selectedTab</code> là số <code>Int</code>, Kotlin không biết chỉ
+    có 3 giá trị. Khác với enum ở bài badge, enum thì Kotlin biết đủ các trường hợp.</li>
+  </ul>
+  <p>Import: <code>PrimaryTabRow</code>, <code>Tab</code>, <code>TabRowDefaults</code> từ <code>androidx.compose.material3</code>;
+  <code>mutableIntStateOf</code> từ <code>androidx.compose.runtime</code>; <code>Dp</code> từ
+  <code>androidx.compose.ui.unit</code>.</p>
+
+  <p><strong>A3. Thêm số đếm vào tab.</strong> Thêm danh sách số, rồi đổi <code>text = { Text(title) }</code> thành một
+  <code>Row</code>:</p>
+  <pre><code>val counts = listOf(0, 3, 12)   // 0 = no badge
+
+text = {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(title)
+        if (counts[index] &gt; 0) {
+            Spacer(modifier = Modifier.width(6.dp))
+            AppBadge(counts[index].toString(), color = AppBadgeColor.Danger)
+        }
+    }
+},</code></pre>
+  <p><code>AppBadge</code> chị vừa làm ở bài 20 dùng lại được ngay. Đây là lý do nên tách component.</p>
+
+  <p><strong>A4. Tab cuộn ngang.</strong> <code>ScrollTabs()</code> có 7 danh mục, không đủ chỗ chia đều:</p>
+  <pre><code>@Composable
+private fun ScrollTabs() {
+    val categories = listOf("All", "Phones", "Laptops", "Tablets", "Watches", "Audio", "Cameras")
+    var selected by remember { mutableIntStateOf(0) }
+
+    PrimaryScrollableTabRow(
+        selectedTabIndex = selected,
+        containerColor = Color.Transparent,
+        contentColor = colors.primary,
+        edgePadding = 0.dp,                                // no extra 52dp space on the left
+        minTabWidth = 0.dp,                                // tab as wide as its text (default 90dp)
+        indicator = { /* same as A2, use `selected` */ },
+        divider = { HorizontalDivider(color = colors.light) }
+    ) {
+        categories.forEachIndexed { index, name -&gt;
+            Tab(
+                selected = selected == index,
+                onClick = { selected = index },
+                text = { Text(name) },
+                selectedContentColor = colors.primary,
+                unselectedContentColor = colors.text.copy(alpha = 0.6f)
+            )
+        }
+    }
+}</code></pre>
+  <p>Khác A2 ba chỗ: tên <code>PrimaryScrollableTabRow</code>, <code>edgePadding</code> và <code>minTabWidth</code>.
+  Mặc định hàng tab chừa 52dp bên trái, và mỗi tab rộng tối thiểu 90dp nên chữ ngắn như "All" nằm giữa một ô rộng, trông
+  như bị thụt vào. Đặt cả hai về <code>0.dp</code> để tab rộng theo chữ. Lưu ý: bản thân <code>Tab</code> luôn có sẵn đệm
+  16dp hai bên chữ, nên chữ "All" vẫn cách mép 16dp. Đây là thiết kế chuẩn của Material, đa số app để nguyên. Bấm một tab ở cuối hàng: hàng tab tự
+  cuộn để tab đó hiện rõ.</p>
+
+  <p><strong>A5. Segment.</strong> Không có component sẵn, tự làm bằng <code>Row</code>:</p>
+  <pre><code>@Composable
+private fun SegmentTabs() {
+    val options = listOf("Day", "Week", "Month")
+    var selected by remember { mutableIntStateOf(0) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.light, RoundedCornerShape(50))   // gray track
+            .padding(4.dp)
+    ) {
+        options.forEachIndexed { index, label -&gt;
+            val isSelected = selected == index
+            Text(
+                text = label,
+                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.SemiBold,
+                color = if (isSelected) colors.white else colors.text,
+                modifier = Modifier
+                    .weight(1f)                                  // 3 equal parts
+                    .clip(RoundedCornerShape(50))                // ripple stays inside the pill
+                    .background(if (isSelected) colors.primary else Color.Transparent)
+                    .clickable { selected = index }
+                    .padding(vertical = 8.dp)
+            )
+        }
+    }
+}</code></pre>
+  <p>Mỗi ô là một <code>Text</code> có nền, đúng như nhãn trạng thái bài trước. Chỉ thêm <code>weight(1f)</code> để chia
+  đều và <code>clickable</code> để bấm được. <code>clip</code> đặt <strong>trước</strong> <code>clickable</code> để hiệu
+  ứng gợn sóng khi bấm cũng bo tròn, không tràn ra hình chữ nhật.</p>
+
+  <p><strong>A6. Vuốt để đổi tab.</strong> Thay biến <code>selectedTab</code> bằng <code>pagerState</code>. Tab đọc trang
+  hiện tại từ pager, bấm tab thì bảo pager trượt tới:</p>
+  <pre><code>@Composable
+private fun SwipeTabs() {
+    val tabs = listOf("Photos", "Videos", "Files")
+    val pagerState = rememberPagerState(pageCount = { tabs.size })
+    val scope = rememberCoroutineScope()
+
+    PrimaryTabRow(
+        selectedTabIndex = pagerState.currentPage,          // tab follows the pager
+        containerColor = Color.Transparent,
+        // indicator + divider same as A2, use pagerState.currentPage
+    ) {
+        tabs.forEachIndexed { index, title -&gt;
+            Tab(
+                selected = pagerState.currentPage == index,
+                onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
+                text = { Text(title) },
+                selectedContentColor = colors.primary,
+                unselectedContentColor = colors.text.copy(alpha = 0.6f)
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(12.dp))
+    HorizontalPager(
+        state = pagerState,
+        pageSpacing = 16.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(120.dp)
+    ) { page -&gt;
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.backgroundCard, RoundedCornerShape(16.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("${tabs[page]} page")
+        }
+    }
+}</code></pre>
+  <ul>
+    <li>Chỉ có <strong>một</strong> nguồn sự thật là <code>pagerState</code>. Vuốt nội dung thì <code>currentPage</code> đổi,
+    tab tự đổi theo. Bấm tab thì pager trượt, rồi <code>currentPage</code> đổi, gạch chân đổi theo. Không cần 2 biến rồi
+    tự đồng bộ.</li>
+    <li><code>scope.launch</code>: chị đã gặp ở bài Side Menu (<code>drawerState.open()</code>). Việc gì chạy animation mất
+    thời gian đều phải gọi trong đó.</li>
+    <li>Pager cao cố định 120dp vì nó nằm trong trang cuộn dọc. Giống bài Carousel.</li>
+  </ul>
+
+  <p><strong>A7. Kiểm tra.</strong></p>
+  <ul>
+    <li>Gạch chân dài bằng chữ, màu <code>colors.primary</code>, trượt mượt khi đổi tab.</li>
+    <li>Tab "Overview" không có số, "Orders" có 3, "Reviews" có 12. Đổi <code>counts</code> thành 0: số biến mất.</li>
+    <li>Tab cuộn: chữ "All" cách mép trái 16dp (đệm có sẵn của <code>Tab</code>), các tab cách đều nhau. Bấm "Cameras": hàng tự cuộn.</li>
+    <li>Segment: bấm "Week", ô xanh nhảy sang giữa. Hiệu ứng bấm không tràn ra ngoài viên thuốc.</li>
+    <li>Vuốt khối Photos sang trái: tab chuyển sang Videos. Bấm "Files": nội dung trượt tới Files.</li>
+    <li>Màn 360dp: hàng tab gạch chân vẫn đủ chỗ cho chữ + số. Dark Mode: chữ tab chưa chọn vẫn đọc được.</li>
+  </ul>
+
+  <h2>4. Part B: component</h2>
+  <p>Tạo file <code>ui/components/tabs/AppTabs.kt</code>. Component <strong>không tự nhớ</strong> tab đang chọn: trang
+  truyền vào <code>selectedIndex</code> và nhận lại <code>onSelectedChange</code>. Đúng cách chị đã làm
+  <code>AppDropdown(selected, onSelectedChange)</code>.</p>
+
+  <p><strong>B1. <code>AppTabs</code></strong>: khối A2 + A3, nhận danh sách tab và số đếm:</p>
+  <pre><code>@Composable
+fun AppTabs(
+    tabs: List&lt;String&gt;,
+    selectedIndex: Int,
+    onSelectedChange: (Int) -&gt; Unit,
+    modifier: Modifier = Modifier,
+    counts: List&lt;Int&gt; = emptyList(),      // optional, same order as tabs
+) {
+    PrimaryTabRow(
+        selectedTabIndex = selectedIndex,
+        modifier = modifier,
+        // containerColor, contentColor, indicator, divider: same as A2
+    ) {
+        tabs.forEachIndexed { index, title -&gt;
+            val count = counts.getOrElse(index) { 0 }   // missing = 0
+            Tab(
+                selected = selectedIndex == index,
+                onClick = { onSelectedChange(index) },
+                // selectedContentColor, unselectedContentColor: same as A2
+                text = { /* Row: Text(title) + AppBadge if count &gt; 0 */ }
+            )
+        }
+    }
+}</code></pre>
+  <p><code>counts.getOrElse(index) { 0 }</code>: lấy phần tử thứ <code>index</code>, không có thì trả về 0. Nhờ vậy
+  trang không truyền <code>counts</code> vẫn chạy, không bị crash do vượt quá danh sách.</p>
+
+  <p><strong>B2. <code>AppSegment</code></strong>: khối A5, cùng kiểu tham số:</p>
+  <pre><code>@Composable
+fun AppSegment(
+    options: List&lt;String&gt;,
+    selectedIndex: Int,
+    onSelectedChange: (Int) -&gt; Unit,
+    modifier: Modifier = Modifier,
+) { /* Row from A5, clickable calls onSelectedChange(index) */ }</code></pre>
+
+  <p>Dùng thử trong <code>TabsPage</code>, thêm khối "Component" bên dưới:</p>
+  <pre><code>var tab by remember { mutableIntStateOf(0) }
+AppTabs(
+    tabs = listOf("Overview", "Orders", "Reviews"),
+    counts = listOf(0, 3, 12),
+    selectedIndex = tab,
+    onSelectedChange = { tab = it }
+)
+
+var range by remember { mutableIntStateOf(1) }
+AppSegment(
+    options = listOf("Day", "Week", "Month"),
+    selectedIndex = range,
+    onSelectedChange = { range = it }
+)</code></pre>
+  <p>Vì sao để trang giữ biến? Trang mới biết bấm tab thì phải làm gì: đổi nội dung, gọi API lấy đơn hàng, lưu lựa chọn…
+  Component chỉ lo vẽ và báo lại "người dùng vừa bấm tab số mấy".</p>
+
+  <div class="callout ask">
+  <p><strong>Thử thách (tuỳ chọn):</strong></p>
+  <ul>
+    <li><strong>Segment có animation.</strong> Đổi màu nền ô bằng <code>animateColorAsState</code> (bài 9) để ô xanh chuyển màu
+    mượt thay vì nhảy.</li>
+    <li><strong>Tab có icon.</strong> <code>Tab</code> có tham số <code>icon = { Icon(...) }</code>. Thử làm tab "Home / Search /
+    Profile" có icon nằm trên chữ.</li>
+    <li><strong>AppTabs + pager.</strong> Dùng <code>AppTabs</code> với <code>selectedIndex = pagerState.currentPage</code> và
+    <code>onSelectedChange = { scope.launch { pagerState.animateScrollToPage(it) } }</code>. Component không cần sửa gì: đó
+    là lợi ích của việc để trang giữ biến.</li>
+  </ul>
+  </div>
+
+  <h2>5. Kiểm tra nhanh</h2>
+  <div class="quiz">
+    <div class="q">1. Vì sao phải khai báo lại <code>indicator</code> trong <code>PrimaryTabRow</code>?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: không khai báo thì vẫn có gạch chân mặc định.">Không khai báo thì không có gạch chân</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: gạch chân mặc định lấy màu primary của MaterialTheme. App của chị dùng bảng màu riêng (colors), nên phải tự khai báo để gạch chân cùng màu colors.primary.">Để gạch chân dùng màu <code>colors.primary</code> của app thay vì màu MaterialTheme</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: gạch chân mặc định vẫn tự trượt khi đổi tab.">Để gạch chân trượt được khi đổi tab</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">2. Trong <code>when (selectedTab)</code>, vì sao cần nhánh <code>else</code>?</div>
+    <div class="options">
+      <button class="opt" data-correct="true" data-feedback="Đúng: selectedTab là Int, có thể là bất kỳ số nào. Kotlin bắt when trả về giá trị phải đủ mọi trường hợp. Với enum thì Kotlin biết đủ danh sách nên không cần else.">Vì <code>selectedTab</code> là số <code>Int</code>, Kotlin không biết nó chỉ có 0, 1, 2</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: else không phải để chọn tab mặc định. Tab mặc định do mutableIntStateOf(0) quyết định.">Để chọn tab mặc định khi mở trang</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: thiếu nhánh không làm app chậm. Ở đây chỉ là chặn hiện sai khi có số lạ.">Để app chạy nhanh hơn</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">3. Ở khối vuốt (A6), nếu chị dùng thêm một biến <code>selectedTab</code> riêng cho tab, chuyện gì dễ xảy ra?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: code vẫn build được, lỗi chỉ lộ ra khi dùng.">Lỗi build</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: hai biến thì phải tự đồng bộ. Vuốt pager mà quên cập nhật selectedTab thì gạch chân vẫn đứng ở tab cũ. Dùng thẳng pagerState.currentPage thì chỉ có một nguồn sự thật.">Vuốt nội dung nhưng gạch chân vẫn đứng ở tab cũ</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: tab vẫn bấm được, chỉ là hai bên dễ lệch nhau.">Không bấm được tab</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="callout source">
+  <p><strong>Đọc thêm (nguồn chính thức):</strong>
+  <a href="https://developer.android.com/develop/ui/compose/components/tabs">Tabs</a>:
+  <code>PrimaryTabRow</code>, <code>SecondaryTabRow</code>, <code>Tab</code>.
+  <a href="https://developer.android.com/develop/ui/compose/layouts/pager">Pager</a>:
+  <code>HorizontalPager</code>, <code>rememberPagerState</code>.</p>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="0020-badge-divider.html">← Bài 20</a>
+    <a href="../reference/lo-trinh-ui.html">Lộ trình →</a>
+  </div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script>
+  // mockup: tap a tab / segment to select it
+  document.querySelectorAll('.m-tbrow, .m-seg').forEach(group => {
+    group.querySelectorAll('.m-tb, span:not(.m-count):not(.m-tb span)').forEach(item => {
+      if (item.closest('.m-tb') && !item.classList.contains('m-tb')) return;
+      item.addEventListener('click', () => {
+        group.querySelectorAll(':scope > .on').forEach(el => el.classList.remove('on'));
+        item.classList.add('on');
+        const panel = group.nextElementSibling;
+        if (item.dataset.panel && panel && panel.classList.contains('m-panel')) panel.textContent = item.dataset.panel;
+        if (group.dataset.group === 'swipe') {
+          const pages = group.nextElementSibling.children, names = ['Photos', 'Videos', 'Files'];
+          const i = [...group.children].indexOf(item);
+          pages[0].textContent = names[i] + ' page';
+          pages[1].textContent = names[i + 1] || '';
+          pages[1].style.visibility = names[i + 1] ? 'visible' : 'hidden';
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>
