@@ -32,6 +32,7 @@ fun AppPage(
     horizontalAlignment: Alignment.Horizontal=Alignment.Start,
     topBar: @Composable () -> Unit = {},// top bar
     bottomBar: @Composable () -> Unit = {},// bottom bar
+    snackbarHost: @Composable () -> Unit = {},//toast snack bar
     content: @Composable ColumnScope.() -> Unit,//content pages
   )
 
@@ -41,6 +42,7 @@ fun AppPage(
         containerColor = Color.Transparent,
         topBar = topBar,
         bottomBar = bottomBar,
+        snackbarHost = snackbarHost,
         contentWindowInsets = WindowInsets.safeDrawing, //avoid notch + keyboard
     ) {  innerPadding ->
         Column(

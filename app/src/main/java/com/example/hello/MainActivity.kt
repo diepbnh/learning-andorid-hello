@@ -92,10 +92,9 @@ class MainActivity : ComponentActivity() {
                     composable(route = "tabs") {
                         TabsPage(modifier = Modifier.fillMaxSize(), navController = navController)
                     }
-
-
-
-
+                    composable(route = "toast") {
+                        ToastPage(modifier = Modifier.fillMaxSize(), navController = navController)
+                    }
                 }
             }
         }

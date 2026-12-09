@@ -243,6 +243,14 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("list")
                         })
+                    Text(
+                        text = "Toast",
+                        textDecoration = TextDecoration.Underline,
+                        style = titleMedium,
+                        color = colors.primary,
+                        modifier = Modifier.clickable {
+                            navController.navigate("toast")
+                        })
                 }
 
 

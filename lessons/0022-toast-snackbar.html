@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Bài 22 · Toast (Snackbar)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/lesson-style.css">
+<style>
+  /* lesson 22 mockup blocks (1dp ≈ 0.75px) */
+  .m-tbtn { display: inline-block; border: 0; border-radius: 99px; padding: 6px 16px; margin: 0 6px 6px 0;
+    background: var(--app-primary); color: #fff; font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
+  .m-tbtn.danger { background: var(--app-danger); }
+  .mockup.dark .m-tbtn { color: #000; }
+  .m-note { display: flex; align-items: center; background: var(--app-surface); border-radius: 12px; padding: 8px 11px; font-size: 10px; }
+  .m-note span { flex: 1; }
+  .m-note svg { width: 16px; height: 16px; fill: var(--app-danger); cursor: pointer; }
+  .m-empty { font-size: 10px; opacity: 0.6; padding: 8px 0; }
+  .m-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; background: var(--app-surface);
+    box-shadow: 0 0 15px var(--app-light); padding: 10px 16px 18px; }
+  .m-foot .m-tbtn { display: block; width: 100%; margin: 0; padding: 8px; }
+  .m-toast { position: absolute; left: 12px; right: 12px; bottom: 66px; z-index: 3; display: flex; align-items: center; gap: 9px;
+    border-radius: 9px; padding: 9px 12px; font-size: 10px; color: var(--app-bg); background: var(--app-text);
+    opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+  .m-toast.show { opacity: 1; transform: none; pointer-events: auto; }
+  .m-toast.success { background: var(--app-primary); color: #fff; }
+  .m-toast.error { background: var(--app-danger); color: #fff; }
+  .mockup.dark .m-toast.success, .mockup.dark .m-toast.error { color: #000; }
+  .m-toast svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+  .m-toast .msg { flex: 1; }
+  .m-toast .act { font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">Bài 22 · <a href="../reference/lo-trinh-ui.html">Lộ trình</a></div>
+  <h1>Toast (Snackbar): thông báo nhỏ hiện lên rồi tự ẩn</h1>
+
+  <div class="callout">
+  <p>Toast là thanh thông báo nằm ở đáy màn hình, hiện vài giây rồi tự biến mất: "Saved successfully", "Note deleted ·
+  UNDO", "No internet connection". Bên Ionic là <code>ion-toast</code> (<code>ToastController</code>), trong Compose gọi là
+  <strong>Snackbar</strong>.</p>
+  <p>Có 3 phần phối hợp với nhau:</p>
+  <ul>
+    <li><code>SnackbarHostState</code>: "bộ điều khiển", giống <code>ToastController</code> bên Ionic. Gọi
+    <code>showSnackbar("...")</code> là toast hiện.</li>
+    <li><code>SnackbarHost</code>: "chỗ để" toast trên màn hình. <code>Scaffold</code> (bên trong <code>AppPage</code>) có sẵn
+    một ô <code>snackbarHost</code> ở đáy, tự nằm <strong>trên</strong> footer.</li>
+    <li><code>scope.launch { }</code>: <code>showSnackbar</code> phải chờ toast hiện xong mới trả kết quả (người dùng có bấm
+    UNDO không), nên gọi trong coroutine. Chị đã dùng ở Side Menu.</li>
+  </ul>
+  <p><strong>Part A</strong>: trang <code>ToastPage</code>. <strong>Part B</strong>: tách thành <code>AppToastHost</code> +
+  hàm <code>showToast(...)</code>.</p>
+  </div>
+
+  <h2>Kết quả mong đợi</h2>
+  <p>Trang <strong>Toast</strong> mở từ link "Toast" trong <code>TemplatePage</code>. Hình dưới <strong>bấm thử được</strong>:
+  bấm nút để xem toast, bấm thùng rác rồi bấm UNDO.</p>
+
+  <div class="mockup-row">
+    <figure class="mockup">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Toast</span><span class="m-ib"></span></div>
+        <div class="m-scroll">
+          <div class="m-sec">1 · Toast cơ bản</div>
+          <button class="m-tbtn" data-toast="info|Saved successfully">Save</button>
+          <div class="m-sec">2 · Toast có UNDO</div>
+          <div class="m-note-wrap"></div>
+          <div class="m-sec">3 · Theo kiểu</div>
+          <button class="m-tbtn" data-toast="success|Profile updated">Success</button><button class="m-tbtn danger" data-toast="error|No internet connection">Error</button>
+        </div>
+        <div class="m-foot"><button class="m-tbtn" data-toast="success|Changes saved">Save changes</button></div>
+        <div class="m-toast"><svg viewBox="0 0 24 24"></svg><span class="msg"></span><span class="act"></span></div>
+        <div class="m-home-indicator" style="z-index:4"></div>
+      </div>
+      <figcaption>Light Mode</figcaption>
+    </figure>
+    <figure class="mockup dark">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Toast</span><span class="m-ib"></span></div>
+        <div class="m-scroll">
+          <div class="m-sec">1 · Toast cơ bản</div>
+          <button class="m-tbtn" data-toast="info|Saved successfully">Save</button>
+          <div class="m-sec">2 · Toast có UNDO</div>
+          <div class="m-note-wrap"></div>
+          <div class="m-sec">3 · Theo kiểu</div>
+          <button class="m-tbtn" data-toast="success|Profile updated">Success</button><button class="m-tbtn danger" data-toast="error|No internet connection">Error</button>
+        </div>
+        <div class="m-foot"><button class="m-tbtn" data-toast="success|Changes saved">Save changes</button></div>
+        <div class="m-toast"><svg viewBox="0 0 24 24"></svg><span class="msg"></span><span class="act"></span></div>
+        <div class="m-home-indicator" style="z-index:4"></div>
+      </div>
+      <figcaption>Dark Mode</figcaption>
+    </figure>
+  </div>
+  <p class="mockup-note">Chú ý khi so sánh: toast cách hai mép 16dp, bo 12dp, đệm ngang 16dp dọc 12dp, nằm <strong>trên</strong>
+  footer chứ không đè lên. Icon 24dp cách chữ 12dp. Kiểu Info: nền <code>colors.text</code>, chữ
+  <code>colors.backgroundBody</code> (Dark Mode tự đảo thành nền sáng chữ tối). Success: nền <code>colors.primary</code>.
+  Error: nền <code>colors.danger</code>. Hai kiểu này chữ <code>colors.white</code> giống nút của app (Dark Mode thành chữ đen
+  để đọc rõ trên nền màu nhạt). Chữ hành động (UNDO) in hoa, đậm, nằm sát phải. Toast tự ẩn
+  sau khoảng 4 giây. Bấm toast mới khi toast cũ còn đang hiện thì toast cũ biến mất ngay, toast mới thay vào.</p>
+
+  <h2>1. So với web</h2>
+  <pre><code>// Ionic                                        // Compose
+constructor(private toastCtrl: ToastController)    val snackbarHostState = remember { SnackbarHostState() }
+                                                   val scope = rememberCoroutineScope()
+
+async save() {                                     onClick = {
+  const toast = await this.toastCtrl.create({         scope.launch {
+    message: 'Saved successfully',                       snackbarHostState.showSnackbar("Saved successfully")
+    duration: 2000                                    }
+  });                                              }
+  await toast.present();
+}</code></pre>
+  <p>Ý tưởng giống hệt: có một bộ điều khiển, bấm nút thì gọi nó hiện toast. <code>scope.launch { }</code> trong Kotlin đóng
+  vai trò như <code>async</code> bên TypeScript.</p>
+
+  <h2>2. Những điều mới</h2>
+  <table>
+    <tr><th>Thứ mới</th><th>Dùng để</th></tr>
+    <tr><td><code>SnackbarHostState</code></td><td>bộ điều khiển toast. Tạo một lần ở đầu trang bằng <code>remember { }</code></td></tr>
+    <tr><td><code>SnackbarHost(hostState)</code></td><td>chỗ hiện toast. Đặt vào ô <code>snackbarHost</code> của <code>Scaffold</code></td></tr>
+    <tr><td><code>showSnackbar(message, actionLabel, duration)</code></td><td>hiện toast. Trả về <code>SnackbarResult.ActionPerformed</code> nếu người dùng bấm nút hành động, <code>Dismissed</code> nếu toast tự ẩn</td></tr>
+    <tr><td><code>SnackbarDuration.Short</code> / <code>Long</code> / <code>Indefinite</code></td><td>khoảng 4 giây / khoảng 10 giây / hiện mãi đến khi bấm</td></tr>
+    <tr><td><code>suspend fun</code></td><td>hàm "chờ được", giống <code>async function</code> bên JS. Chỉ gọi được bên trong <code>scope.launch { }</code> hoặc trong một <code>suspend fun</code> khác</td></tr>
+    <tr><td><code>a?.b()</code></td><td>chỉ gọi <code>b()</code> khi <code>a</code> khác <code>null</code>. Giống hệt optional chaining <code>a?.b()</code> bên JS</td></tr>
+    <tr><td><code>String?</code></td><td>kiểu chữ <strong>có thể null</strong>. <code>String</code> không có dấu hỏi thì không bao giờ null</td></tr>
+  </table>
+
+  <h2>3. Part A: làm từng bước</h2>
+
+  <p><strong>A1. Tạo trang.</strong> Làm giống <code>TabsPage</code>:</p>
+  <ul>
+    <li>Tạo <code>ToastPage.kt</code>: <code>AppPage</code> + <code>AppTopBar(title = "Toast")</code>, nút Back.</li>
+    <li>Thêm route <code>"toast"</code> trong <code>MainActivity</code>, sau route <code>"tabs"</code>.</li>
+    <li>Thêm link "Toast" trong <code>TemplatePage</code>, sau link "List text".</li>
+  </ul>
+
+  <p><strong>A2. Mở ô toast trong <code>AppPage</code>, hiện toast đầu tiên.</strong></p>
+  <p>Bước 1: <code>AppPage</code> đang dùng <code>Scaffold</code> nhưng chưa truyền ô <code>snackbarHost</code> ra ngoài.
+  Thêm một tham số, giống cách chị đã làm với <code>topBar</code> và <code>bottomBar</code>:</p>
+  <pre><code>fun AppPage(
+    ...
+    bottomBar: @Composable () -&gt; Unit = {},
+    snackbarHost: @Composable () -&gt; Unit = {},   // toast area, above the bottom bar
+    content: @Composable ColumnScope.() -&gt; Unit,
+) {
+    Scaffold(
+        ...
+        bottomBar = bottomBar,
+        snackbarHost = snackbarHost,
+        ...</code></pre>
+  <p>Mặc định là <code>{}</code> (trống) nên mọi trang cũ không phải sửa gì.</p>
+  <p>Bước 2: trong <code>ToastPage</code>, tạo bộ điều khiển ở <strong>đầu hàm</strong>, trước <code>AppPage</code>:</p>
+  <pre><code>@Composable
+fun ToastPage(modifier: Modifier = Modifier, navController: NavController) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    AppPage(
+        modifier = modifier,
+        topBar = { /* AppTopBar like A1 */ },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) {
+        Text("Basic toast:", fontWeight = FontWeight.Bold)
+        Spacer(modifier = Modifier.height(12.dp))
+        AppButton(
+            text = "Save",
+            onClick = {
+                scope.launch { snackbarHostState.showSnackbar("Saved successfully") }
+            }
+        )
+    }
+}</code></pre>
+  <p>Toast lúc này là kiểu mặc định của Material: nền xám đậm, chữ trắng. Bước A4 mình sẽ đổi giao diện theo app.</p>
+
+  <p><strong>A3. Toast có UNDO.</strong> Một ghi chú có nút xoá. Xoá xong toast hiện "Note deleted · Undo", bấm Undo thì ghi
+  chú quay lại:</p>
+  <pre><code>var showNote by remember { mutableStateOf(true) }   // put at the top of ToastPage
+
+if (showNote) {
+    AppCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Meeting notes", modifier = Modifier.weight(1f))
+            IconButton(onClick = {
+                showNote = false
+                scope.launch {
+                    val result = snackbarHostState.showSnackbar(
+                        message = "Note deleted",
+                        actionLabel = "Undo",
+                        duration = SnackbarDuration.Short
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        showNote = true          // user tapped Undo
+                    }
+                }
+            }) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = colors.danger)
+            }
+        }
+    }
+} else {
+    Text("No notes")
+}</code></pre>
+  <p>Đây là chỗ thấy rõ vì sao phải dùng <code>scope.launch</code>: dòng <code>val result = ...</code> <strong>đứng chờ</strong>
+  đến khi toast biến mất mới chạy tiếp. Giống <code>const result = await toast.onDidDismiss()</code> bên Ionic.</p>
+
+  <p><strong>A4. Toast theo kiểu Info / Success / Error.</strong> Toast mặc định không đổi màu theo kiểu được, nên mình tự
+  vẽ toast. Ba phần:</p>
+  <p>(a) Enum kiểu toast, đặt ở <strong>đầu file</strong> <code>ToastPage.kt</code> (ngoài mọi hàm):</p>
+  <pre><code>private enum class ToastType { Info, Success, Error }</code></pre>
+  <p>(b) Hàm vẽ một toast, giống cách chị làm <code>AppBadge</code>: dùng <code>when</code> chọn màu và icon:</p>
+  <pre><code>@Composable
+private fun ToastView(data: SnackbarData, type: ToastType) {
+    val backgroundColor = when (type) {
+        ToastType.Info -&gt; colors.text
+        ToastType.Success -&gt; colors.primary
+        ToastType.Error -&gt; colors.danger
+    }
+    val contentColor = if (type == ToastType.Info) colors.backgroundBody else colors.white
+    val icon = when (type) {
+        ToastType.Info -&gt; Icons.Default.Info
+        ToastType.Success -&gt; Icons.Default.CheckCircle
+        ToastType.Error -&gt; Icons.Default.Warning
+    }
+
+    Row(
+        modifier = Modifier
+            .padding(16.dp)                                        // space from screen edges
+            .fillMaxWidth()
+            .background(backgroundColor, RoundedCornerShape(12.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),       // space inside
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = contentColor)
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(data.visuals.message, color = contentColor, modifier = Modifier.weight(1f))
+
+        val action = data.visuals.actionLabel                     // String? = may be null
+        if (action != null) {
+            Text(
+                text = action.uppercase(),
+                color = contentColor,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clickable { data.performAction() }            // = user tapped Undo
+                    .padding(start = 12.dp)
+            )
+        }
+    }
+}</code></pre>
+  <ul>
+    <li><code>data.visuals.message</code>: nội dung chữ mà <code>showSnackbar("...")</code> gửi tới.</li>
+    <li><code>data.performAction()</code>: báo "người dùng đã bấm nút". Nhờ vậy <code>showSnackbar</code> ở A3 trả về
+    <code>ActionPerformed</code>.</li>
+    <li>Toast Info dùng <code>colors.text</code> làm nền: Light Mode nền tối chữ sáng, Dark Mode tự đảo thành nền sáng chữ tối,
+    luôn nổi bật trên nền trang.</li>
+  </ul>
+  <p>(c) Trong <code>ToastPage</code>: thêm biến nhớ kiểu, hàm <code>showToast</code>, và đổi <code>snackbarHost</code> sang
+  <code>ToastView</code>:</p>
+  <pre><code>var toastType by remember { mutableStateOf(ToastType.Info) }
+
+// show a toast; returns ActionPerformed if the user tapped the action
+suspend fun showToast(
+    message: String,
+    type: ToastType = ToastType.Info,
+    actionLabel: String? = null,
+): SnackbarResult {
+    snackbarHostState.currentSnackbarData?.dismiss()     // replace the toast on screen
+    toastType = type
+    return snackbarHostState.showSnackbar(
+        message = message,
+        actionLabel = actionLabel,
+        duration = SnackbarDuration.Short
+    )
+}
+
+AppPage(
+    ...
+    snackbarHost = {
+        SnackbarHost(hostState = snackbarHostState) { data -&gt;
+            ToastView(data = data, type = toastType)
+        }
+    }
+) { ... }</code></pre>
+  <p>Rồi đổi các chỗ gọi cũ sang <code>showToast</code>, và thêm 2 nút mới:</p>
+  <pre><code>// A2
+scope.launch { showToast("Saved successfully") }
+// A3
+val result = showToast("Note deleted", actionLabel = "Undo")
+// new
+AppButton(text = "Success", onClick = { scope.launch { showToast("Profile updated", ToastType.Success) } })
+AppButton(text = "Error", backgroundColor = colors.danger,
+    onClick = { scope.launch { showToast("No internet connection", ToastType.Error) } })</code></pre>
+  <ul>
+    <li><code>suspend fun</code>: <code>showToast</code> gọi <code>showSnackbar</code> (hàm phải chờ), nên nó cũng phải là hàm
+    chờ được. Giống bên JS: hàm có <code>await</code> bên trong thì phải là <code>async</code>.</li>
+    <li><code>currentSnackbarData?.dismiss()</code>: nếu đang có toast trên màn hình thì ẩn nó ngay. Không có thì bỏ qua. Không
+    có dòng này, bấm 3 lần sẽ phải chờ 3 toast hiện lần lượt, mỗi cái 4 giây.</li>
+  </ul>
+
+  <p><strong>A5. Toast nằm trên footer.</strong> Thêm footer có nút lưu bằng <code>AppBottomBar</code> chị đã làm ở bài 16:</p>
+  <pre><code>AppPage(
+    ...
+    bottomBar = {
+        AppBottomBar {
+            AppButton(
+                text = "Save changes",
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { scope.launch { showToast("Changes saved", ToastType.Success) } }
+            )
+        }
+    },
+    snackbarHost = { ... }
+)</code></pre>
+  <p>Không cần làm gì thêm: <code>Scaffold</code> tự đặt toast <strong>ngay trên</strong> footer. Bên web chị phải tự tính
+  <code>bottom: calc(footerHeight + 16px)</code>, ở đây có sẵn.</p>
+
+  <p><strong>A6. Kiểm tra.</strong></p>
+  <ul>
+    <li>Bấm "Save": toast Info hiện ở đáy, khoảng 4 giây tự ẩn.</li>
+    <li>Bấm thùng rác: ghi chú biến mất, toast "Note deleted · UNDO". Bấm UNDO: ghi chú quay lại. Không bấm: ghi chú mất hẳn.</li>
+    <li>Bấm Success rồi Error thật nhanh: toast Success biến mất ngay, toast Error thay vào (không phải chờ).</li>
+    <li>Toast nằm trên footer, không che nút "Save changes".</li>
+    <li>Dark Mode: toast Info nền sáng chữ tối, vẫn đọc rõ.</li>
+    <li>Màn 360dp: chữ dài như "No internet connection" xuống dòng gọn, UNDO không bị đẩy ra ngoài.</li>
+  </ul>
+
+  <h2>4. Part B: component</h2>
+  <p>Ở Part A, kiểu toast nằm trong biến <code>toastType</code> riêng của trang. Muốn dùng ở trang khác thì phải chép lại biến,
+  hàm <code>showToast</code> và <code>ToastView</code>. Part B gói tất cả vào file <code>ui/components/toast/AppToast.kt</code>,
+  và cho <strong>kiểu đi kèm luôn với từng toast</strong>, nên trang không cần biến <code>toastType</code> nữa.</p>
+
+  <p><strong>B1. Enum + "gói thông tin" của một toast:</strong></p>
+  <pre><code>enum class AppToastType { Info, Success, Error }
+
+// what one toast carries: message + type + action
+class AppToastVisuals(
+    override val message: String,
+    val type: AppToastType,
+    override val actionLabel: String? = null,
+) : SnackbarVisuals {
+    override val withDismissAction: Boolean = false
+    override val duration: SnackbarDuration = SnackbarDuration.Short
+}</code></pre>
+  <p><code>: SnackbarVisuals</code> nghĩa là class này "làm theo khuôn" <code>SnackbarVisuals</code> của Material, giống
+  <code>implements</code> bên TypeScript. <code>override</code> đánh dấu các trường mà khuôn bắt buộc phải có. Mình thêm
+  trường riêng là <code>type</code>.</p>
+
+  <p><strong>B2. Hàm hiện toast, gọi thẳng từ <code>snackbarHostState</code>:</strong></p>
+  <pre><code>suspend fun SnackbarHostState.showToast(
+    message: String,
+    type: AppToastType = AppToastType.Info,
+    actionLabel: String? = null,
+): SnackbarResult {
+    currentSnackbarData?.dismiss()
+    return showSnackbar(AppToastVisuals(message, type, actionLabel))
+}</code></pre>
+  <p><code>SnackbarHostState.showToast</code> là hàm mở rộng (extension): "gắn thêm" hàm mới vào class có sẵn. Sau đó gọi
+  được <code>snackbarHostState.showToast("Saved")</code> y như hàm gốc của nó.</p>
+
+  <p><strong>B3. Chỗ hiện toast:</strong></p>
+  <pre><code>@Composable
+fun AppToastHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
+    SnackbarHost(hostState = hostState, modifier = modifier) { data -&gt;
+        val type = (data.visuals as? AppToastVisuals)?.type ?: AppToastType.Info
+        AppToastView(data = data, type = type)     // ToastView from A4, renamed
+    }
+}</code></pre>
+  <p><code>as?</code> thử coi <code>data.visuals</code> là <code>AppToastVisuals</code>, không phải thì trả về null.
+  <code>?: AppToastType.Info</code> nghĩa là "null thì dùng Info", giống <code>??</code> bên JS. Nhờ vậy ai lỡ gọi
+  <code>showSnackbar</code> thường thì toast vẫn hiện kiểu Info, không crash.</p>
+
+  <p>Dùng trong trang bất kỳ, chỉ còn 2 dòng:</p>
+  <pre><code>snackbarHost = { AppToastHost(snackbarHostState) }
+
+onClick = { scope.launch { snackbarHostState.showToast("Saved", AppToastType.Success) } }</code></pre>
+
+  <div class="callout ask">
+  <p><strong>Thử thách (tuỳ chọn):</strong></p>
+  <ul>
+    <li><strong>Màu success riêng.</strong> Theme chưa có màu xanh lá. Thêm <code>success</code> vào <code>AppColors</code> trong
+    <code>Color.kt</code> (có cả bản Light và Dark), rồi cho toast Success dùng màu đó.</li>
+    <li><strong>Nút đóng ✕.</strong> Thêm <code>withDismissAction = true</code> cho toast lỗi, vẽ thêm icon Close bấm vào gọi
+    <code>data.dismiss()</code>.</li>
+    <li><strong>Toast trên đầu màn hình.</strong> Một số thiết kế đặt toast dưới header. Thử đặt <code>AppToastHost</code> trong
+    một <code>Box(contentAlignment = Alignment.TopCenter)</code> thay vì ô <code>snackbarHost</code>.</li>
+  </ul>
+  </div>
+
+  <h2>5. Kiểm tra nhanh</h2>
+  <div class="quiz">
+    <div class="q">1. Vì sao <code>showSnackbar(...)</code> phải gọi trong <code>scope.launch { }</code>?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: tốc độ không liên quan. Đây là chuyện hàm phải chờ.">Để toast hiện nhanh hơn</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: showSnackbar là suspend fun, nó đứng chờ đến khi toast ẩn đi rồi mới trả kết quả (có bấm Undo hay không). Hàm chờ được chỉ chạy trong coroutine, giống await chỉ dùng trong async.">Vì nó phải chờ toast ẩn đi mới trả kết quả, mà hàm chờ chỉ chạy trong coroutine</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: SnackbarHost đặt ở đâu cũng không thay thế được coroutine.">Vì toast nằm ngoài AppPage</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">2. Không có dòng <code>currentSnackbarData?.dismiss()</code>, bấm nút toast 3 lần liền thì sao?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: SnackbarHost chỉ hiện một toast một lúc.">3 toast chồng lên nhau</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: các toast xếp hàng chờ. Toast thứ 3 chỉ hiện sau khi 2 toast trước lần lượt hết giờ, khoảng 8 giây.">3 toast hiện lần lượt, cái sau chờ cái trước hết giờ</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: không lỗi, chỉ phải chờ.">App bị lỗi</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">3. <code>val action: String? = data.visuals.actionLabel</code>. Dấu <code>?</code> sau <code>String</code> nghĩa là gì?</div>
+    <div class="options">
+      <button class="opt" data-correct="true" data-feedback="Đúng: String? là chữ hoặc null. Toast không có nút hành động thì actionLabel là null, nên phải kiểm tra if (action != null) trước khi dùng.">Giá trị có thể là <code>null</code> (toast không có nút hành động)</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: đây không phải câu hỏi, mà là kiểu dữ liệu cho phép null.">Hỏi người dùng có muốn hiện chữ không</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: String? vẫn là chữ bình thường khi có giá trị, chỉ thêm khả năng null.">Chữ luôn rỗng</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="callout source">
+  <p><strong>Đọc thêm (nguồn chính thức):</strong>
+  <a href="https://developer.android.com/develop/ui/compose/components/snackbar">Snackbar</a>:
+  <code>SnackbarHost</code>, <code>SnackbarHostState</code>, <code>showSnackbar</code>.</p>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="0021-tabs.html">← Bài 21</a>
+    <a href="../reference/lo-trinh-ui.html">Lộ trình →</a>
+  </div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script>
+  // mockup: show toasts, delete note + undo
+  const ICONS = {
+    info: '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>',
+    success: '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>',
+    error: '<path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>'
+  };
+  const TRASH = '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>';
+  document.querySelectorAll('.mockup .phone').forEach(phone => {
+    const toast = phone.querySelector('.m-toast'), noteWrap = phone.querySelector('.m-note-wrap');
+    let timer;
+    function show(type, msg, action, onAction) {
+      clearTimeout(timer);
+      toast.className = 'm-toast ' + type;
+      toast.querySelector('svg').innerHTML = ICONS[type];
+      toast.querySelector('.msg').textContent = msg;
+      const act = toast.querySelector('.act');
+      act.textContent = action ? action.toUpperCase() : '';
+      act.onclick = () => { hide(); onAction && onAction(); };
+      requestAnimationFrame(() => toast.classList.add('show'));
+      timer = setTimeout(hide, 4000);
+    }
+    function hide() { toast.classList.remove('show'); }
+    function renderNote(visible) {
+      noteWrap.innerHTML = visible ? '<div class="m-note"><span>Meeting notes</span>' + TRASH + '</div>' : '<div class="m-empty">No notes</div>';
+      const trash = noteWrap.querySelector('svg');
+      if (trash) trash.onclick = () => { renderNote(false); show('info', 'Note deleted', 'Undo', () => renderNote(true)); };
+    }
+    renderNote(true);
+    phone.querySelectorAll('[data-toast]').forEach(btn => btn.addEventListener('click', () => {
+      const [type, msg] = btn.dataset.toast.split('|');
+      show(type, msg);
+    }));
+  });
+</script>
+</body>
+</html>
