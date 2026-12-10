@@ -18,7 +18,7 @@ enum class AppBadgeColor {
 }
 
 @Composable
-fun AppBadge(
+fun AppStatusBadge(
     text: String,
     modifier: Modifier = Modifier,
     color: AppBadgeColor = AppBadgeColor.Primary,

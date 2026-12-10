@@ -251,6 +251,16 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("toast")
                         })
+                    Text(
+                        text = "Lazy Column",
+                        textDecoration = TextDecoration.Underline,
+                        style = titleMedium,
+                        color = colors.primary,
+                        modifier = Modifier.clickable {
+                            navController.navigate("lazy_column")
+                        })
+
+
                 }
 
 

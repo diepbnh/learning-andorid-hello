@@ -37,7 +37,7 @@ private object DarkMode {
     val backgroundTextField = Color(0xFF000000)
     val backgroundCard = Color(0xFF1E2228) // dark gray card background
     val backgroundDialog = Color(0xFF000000).copy(alpha = 0.3f) //dialog overlay
-    val black = Color(0xFF000000)
+    val black = Color(0xFFFFFFFF)
 }
 
 // ============================================================

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Bài 23 · LazyColumn</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/lesson-style.css">
+<style>
+  /* lesson 23 mockup blocks (1dp ≈ 0.75px) */
+  .m-list { padding: 48px 0 0; }
+  .m-list .m-in { padding: 0 18px 12px; }
+  .m-head { position: sticky; top: 0; z-index: 1; background: var(--app-bg); color: var(--app-primary);
+    font-weight: 700; font-size: 11px; padding: 12px 0 3px; }
+  .m-contact { display: flex; align-items: center; gap: 9px; padding: 9px 0; border-bottom: 0.75px solid var(--app-light); cursor: pointer; }
+  .m-contact:active { background: color-mix(in srgb, var(--app-text) 8%, transparent); }
+  .m-av { width: 33px; height: 33px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+    background: var(--app-primary); color: var(--app-on-primary); font-weight: 700; font-size: 11px; }
+  .m-contact b { display: block; font-size: 12px; font-weight: 600; }
+  .m-contact small { font-size: 10px; opacity: 0.6; }
+  .m-fab { position: absolute; right: 12px; bottom: 18px; z-index: 3; width: 30px; height: 30px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center; background: var(--app-primary); color: var(--app-on-primary);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25); cursor: pointer; opacity: 0; transform: scale(0.6); pointer-events: none;
+    transition: opacity .2s, transform .2s; }
+  .m-fab.show { opacity: 1; transform: none; pointer-events: auto; }
+  .m-fab svg { width: 18px; height: 18px; fill: currentColor; }
+  .m-toast { position: absolute; left: 12px; right: 12px; bottom: 18px; z-index: 4; display: flex; align-items: center; gap: 9px;
+    border-radius: 7.5px; padding: 15px; font-size: 10px; background: #000; color: #fff;
+    opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+  .mockup.dark .m-toast { background: #fff; color: #000; }
+  .m-toast.show { opacity: 1; transform: none; }
+  .m-toast svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">Bài 23 · <a href="../reference/lo-trinh-ui.html">Lộ trình</a></div>
+  <h1>LazyColumn: danh sách dài, cuộn mượt</h1>
+
+  <div class="callout">
+  <p>Ở bài 18c chị đã dùng <code>LazyRow</code> để cuộn ngang. <code>LazyColumn</code> là bản <strong>cuộn dọc</strong>,
+  dùng cho danh sách dài: danh bạ, tin nhắn, đơn hàng, thông báo…</p>
+  <ul>
+    <li><code>Column</code> vẽ <strong>tất cả</strong> các dòng ngay từ đầu, kể cả dòng chưa nhìn thấy. 1000 dòng là vẽ 1000
+    lần, nên chậm và tốn bộ nhớ.</li>
+    <li><code>LazyColumn</code> chỉ vẽ <strong>những dòng đang hiện trên màn hình</strong>. Cuộn tới đâu vẽ tới đó, dòng trôi
+    khỏi màn hình thì được dùng lại. Bên web gọi là "virtual scroll" (<code>cdk-virtual-scroll-viewport</code> bên Angular,
+    <code>ion-virtual-scroll</code> bên Ionic cũ).</li>
+  </ul>
+  <p><strong>Part A</strong>: trang <code>LazyColumnPage</code> hiển thị danh bạ. <strong>Part B</strong> (tuỳ chọn): bấm vào
+  một người thì hiện <code>AppToast</code> của bài 22.</p>
+  </div>
+
+  <h2>Kết quả mong đợi</h2>
+  <p>Trang <strong>Contacts</strong> mở từ link "LazyColumn" trong <code>TemplatePage</code>. Hình dưới <strong>cuộn và bấm thử
+  được</strong>: cuộn để thấy chữ cái nhóm dính trên đầu, cuộn xuống thì nút ↑ hiện ra, bấm vào một người thì hiện toast.</p>
+
+  <div class="mockup-row">
+    <figure class="mockup">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Contacts</span><span class="m-ib"></span></div>
+        <div class="m-scroll m-list"><div class="m-in"></div></div>
+        <div class="m-fab"><svg viewBox="0 0 24 24"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg></div>
+        <div class="m-toast"><svg viewBox="0 0 24 24"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57a1 1 0 0 0-1.02.24l-2.2 2.2a15.05 15.05 0 0 1-6.59-6.59l2.2-2.21a.96.96 0 0 0 .25-1A11.36 11.36 0 0 1 8.5 4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3.5a1 1 0 0 0-1-1z"/></svg><span class="msg"></span></div>
+        <div class="m-home-indicator" style="z-index:5"></div>
+      </div>
+      <figcaption>Light Mode</figcaption>
+    </figure>
+    <figure class="mockup dark">
+      <div class="phone has-header">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Contacts</span><span class="m-ib"></span></div>
+        <div class="m-scroll m-list"><div class="m-in"></div></div>
+        <div class="m-fab"><svg viewBox="0 0 24 24"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg></div>
+        <div class="m-toast"><svg viewBox="0 0 24 24"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57a1 1 0 0 0-1.02.24l-2.2 2.2a15.05 15.05 0 0 1-6.59-6.59l2.2-2.21a.96.96 0 0 0 .25-1A11.36 11.36 0 0 1 8.5 4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3.5a1 1 0 0 0-1-1z"/></svg><span class="msg"></span></div>
+        <div class="m-home-indicator" style="z-index:5"></div>
+      </div>
+      <figcaption>Dark Mode</figcaption>
+    </figure>
+  </div>
+  <p class="mockup-note">Chú ý khi so sánh: danh sách cách hai mép 24dp. Mỗi dòng đệm trên dưới 12dp, avatar tròn 44dp nền
+  <code>colors.primary</code>, chữ viết tắt đậm màu <code>colors.white</code>, cách tên 12dp. Tên SemiBold, số điện thoại 13sp
+  mờ 60%. Giữa các dòng có đường kẻ 1dp <code>colors.light</code>. Chữ cái nhóm màu <code>colors.primary</code>, đậm, có
+  <strong>nền</strong> <code>colors.backgroundBody</code> để dòng cuộn bên dưới không lộ qua. Nút ↑ cách góc phải dưới 16dp,
+  chỉ hiện khi đã cuộn qua vài dòng. Toast (Part B) dùng <code>AppToast</code> kiểu Black của bài 22.</p>
+
+  <h2>1. So với web</h2>
+  <pre><code>&lt;!-- Angular --&gt;                                   // Compose
+&lt;div class="list"&gt;                                 LazyColumn {
+  &lt;div *ngFor="let c of contacts;                      items(contacts, key = { it.id }) { contact -&gt;
+              trackBy: trackById"&gt;                         ContactRow(contact)
+    &lt;app-contact-row [contact]="c"&gt;                    }
+  &lt;/div&gt;                                           }
+&lt;/div&gt;</code></pre>
+  <p><code>items(...)</code> giống <code>*ngFor</code>. <code>key = { it.id }</code> giống <code>trackBy</code>: cho Compose
+  biết dòng nào là dòng nào, để khi thêm hoặc xoá thì không vẽ nhầm chỗ.</p>
+
+  <h2>2. Những điều mới</h2>
+  <table>
+    <tr><th>Thứ mới</th><th>Dùng để</th></tr>
+    <tr><td><code>LazyColumn { }</code></td><td>danh sách dọc chỉ vẽ phần đang nhìn thấy. Tự cuộn được, không cần <code>verticalScroll</code></td></tr>
+    <tr><td><code>items(100) { index -&gt; }</code></td><td>lặp theo số lượng, giống <code>for (i in 0 until 100)</code></td></tr>
+    <tr><td><code>items(list, key = { it.id }) { item -&gt; }</code></td><td>lặp theo danh sách dữ liệu, có khoá riêng cho từng dòng</td></tr>
+    <tr><td><code>stickyHeader { }</code></td><td>một dòng tiêu đề <strong>dính trên đầu</strong> khi cuộn, đến nhóm sau thì bị đẩy đi. Giống <code>position: sticky</code> bên CSS</td></tr>
+    <tr><td><code>contentPadding</code></td><td>khoảng đệm <strong>nằm trong vùng cuộn</strong>, cuộn đi cùng nội dung. Khác <code>Modifier.padding</code> là cắt cố định</td></tr>
+    <tr><td><code>data class</code></td><td>class chỉ để chứa dữ liệu, giống <code>interface Contact { id; name; phone }</code> bên TypeScript</td></tr>
+    <tr><td><code>list.groupBy { }</code></td><td>gom danh sách thành nhóm, giống <code>_.groupBy</code> của lodash</td></tr>
+    <tr><td><code>rememberLazyListState()</code></td><td>"bộ điều khiển" của danh sách: biết đang cuộn tới đâu, ra lệnh cuộn tới dòng nào</td></tr>
+  </table>
+
+  <h2>3. Part A: làm từng bước</h2>
+
+  <p><strong>A1. Tạo trang.</strong> Làm giống <code>ToastPage</code>:</p>
+  <ul>
+    <li>Tạo <code>LazyColumnPage.kt</code>: <code>AppPage</code> + <code>AppTopBar(title = "Contacts")</code>, nút Back.</li>
+    <li>Thêm route <code>"lazy_column"</code> trong <code>MainActivity</code>, sau route <code>"toast"</code>.</li>
+    <li>Thêm link "LazyColumn" trong <code>TemplatePage</code>, sau link "Toast".</li>
+  </ul>
+
+  <p><strong>A2. Danh sách 100 dòng đầu tiên.</strong></p>
+  <pre><code>AppPage(
+    modifier = modifier,
+    scrollable = false,                      // LazyColumn scrolls by itself
+    contentPadding = PaddingValues(0.dp),    // padding moves into the LazyColumn
+    topBar = { /* AppTopBar like A1 */ }
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(100) { index -&gt;
+            Text("Item ${index + 1}")
+        }
+    }
+}</code></pre>
+  <div class="callout ask">
+  <p><strong>Vì sao phải <code>scrollable = false</code>?</strong> <code>AppPage</code> mặc định bọc nội dung trong
+  <code>verticalScroll</code>, nghĩa là cho nội dung <strong>cao bao nhiêu cũng được</strong>. Mà <code>LazyColumn</code> cần
+  biết màn hình cao bao nhiêu để tính "vẽ bao nhiêu dòng". Hai thứ cuộn lồng nhau thì app <strong>crash ngay khi mở
+  trang</strong>, với lỗi:</p>
+  <pre><code>Vertically scrollable component was measured with an infinity maximum height constraints</code></pre>
+  <p>Gặp lỗi này thì nhớ ngay: có một khung cuộn nằm ngoài <code>LazyColumn</code>.</p>
+  <p><strong>Vì sao chuyển padding vào <code>contentPadding</code>?</strong> Nếu để <code>AppPage</code> đệm 24dp, danh sách
+  bị cắt cách header 28dp, cuộn lên thì chữ biến mất giữa chừng trông rất lạ. <code>contentPadding</code> nằm
+  <strong>trong</strong> vùng cuộn: lúc đầu vẫn có khoảng trống, cuộn thì nội dung trượt sát lên tận header.</p>
+  </div>
+  <p>Chạy thử, cuộn xuống tới "Item 100". Muốn thấy "lazy" thật: đổi <code>100</code> thành <code>100000</code>, trang vẫn mở
+  ngay lập tức. Thử làm vậy với <code>Column</code> + <code>forEach</code> thì app đứng hình.</p>
+
+  <p><strong>A3. Đổi sang danh bạ thật.</strong></p>
+  <p>(a) Khuôn dữ liệu và dữ liệu mẫu, đặt ở <strong>đầu file</strong> <code>LazyColumnPage.kt</code> (ngoài mọi hàm). Phần dữ
+  liệu chị copy cho nhanh, không cần gõ:</p>
+  <pre><code>data class Contact(val id: Int, val name: String, val phone: String)
+
+private val contacts = listOf(
+    Contact(1, "An Nguyen", "0901 234 567"),
+    Contact(2, "Anh Tran", "0902 345 678"),
+    Contact(3, "Bao Le", "0903 456 789"),
+    Contact(4, "Binh Pham", "0904 567 890"),
+    Contact(5, "Chi Vo", "0905 678 901"),
+    Contact(6, "Cuong Dang", "0906 789 012"),
+    Contact(7, "Dung Bui", "0907 890 123"),
+    Contact(8, "Duc Ho", "0908 901 234"),
+    Contact(9, "Giang Ngo", "0909 012 345"),
+    Contact(10, "Hai Do", "0910 123 456"),
+    Contact(11, "Hanh Ly", "0911 234 567"),
+    Contact(12, "Hoa Truong", "0912 345 678"),
+    Contact(13, "Khanh Phan", "0913 456 789"),
+    Contact(14, "Lan Vu", "0914 567 890"),
+    Contact(15, "Linh Dinh", "0915 678 901"),
+    Contact(16, "Long Mai", "0916 789 012"),
+    Contact(17, "Minh Cao", "0917 890 123"),
+    Contact(18, "My Luong", "0918 901 234"),
+    Contact(19, "Nam Ta", "0919 012 345"),
+    Contact(20, "Ngoc Lam", "0920 123 456"),
+    Contact(21, "Phuong Ha", "0921 234 567"),
+    Contact(22, "Quan Kieu", "0922 345 678"),
+    Contact(23, "Son Trinh", "0923 456 789"),
+    Contact(24, "Thao Duong", "0924 567 890"),
+    Contact(25, "Trang Lu", "0925 678 901"),
+    Contact(26, "Tuan Quach", "0926 789 012"),
+    Contact(27, "Vy Tang", "0927 890 123"),
+    Contact(28, "Yen Chau", "0928 901 234"),
+)</code></pre>
+  <p>(b) Hàm vẽ <strong>một dòng</strong>, đặt dưới hàm <code>LazyColumnPage</code>:</p>
+  <pre><code>@Composable
+private fun ContactRow(contact: Contact) {
+    // "An Nguyen" -&gt; ["An", "Nguyen"] -&gt; "AN"
+    val initials = contact.name.split(" ").joinToString("") { it.take(1) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .background(colors.primary, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(initials, color = colors.white, fontWeight = FontWeight.Bold)
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Column {
+            Text(contact.name, fontWeight = FontWeight.SemiBold)
+            Text(contact.phone, fontSize = 13.sp, color = colors.text.copy(alpha = 0.6f))
+        }
+    }
+}</code></pre>
+  <p>(c) Trong <code>LazyColumn</code>: bỏ <code>verticalArrangement</code> (giờ mỗi dòng tự có đệm 12dp), thay
+  <code>items(100)</code> bằng:</p>
+  <pre><code>items(contacts, key = { it.id }) { contact -&gt;
+    ContactRow(contact)
+    HorizontalDivider(color = colors.light)
+}</code></pre>
+  <ul>
+    <li><code>items(contacts, ...)</code> cần import <code>androidx.compose.foundation.lazy.items</code>. Nếu Android Studio báo
+    đỏ ở chữ <code>items</code>, bấm Alt + Enter và chọn đúng dòng này.</li>
+    <li><code>key = { it.id }</code>: <code>it</code> là từng <code>Contact</code>. Mỗi dòng được nhận diện bằng
+    <code>id</code>, không phải bằng vị trí.</li>
+  </ul>
+
+  <p><strong>A4. Gom nhóm theo chữ cái, tiêu đề dính trên đầu.</strong></p>
+  <p>Đầu hàm <code>LazyColumnPage</code>, gom danh bạ theo chữ cái đầu:</p>
+  <pre><code>// {'A' -&gt; [An, Anh], 'B' -&gt; [Bao, Binh], ...}
+val grouped = contacts.groupBy { it.name.first() }</code></pre>
+  <p>Trong <code>LazyColumn</code>, thay đoạn <code>items(contacts, ...)</code> ở A3 bằng:</p>
+  <pre><code>grouped.forEach { (letter, group) -&gt;
+    stickyHeader(key = "header-$letter") {
+        Text(
+            text = letter.toString(),
+            color = colors.primary,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.backgroundBody)   // solid, so rows don't show through
+                .padding(top = 16.dp, bottom = 4.dp)
+        )
+    }
+    items(group, key = { it.id }) { contact -&gt;
+        ContactRow(contact)
+        HorizontalDivider(color = colors.light)
+    }
+}</code></pre>
+  <p>Và đổi <code>contentPadding</code> của <code>LazyColumn</code>, bỏ đệm trên vì tiêu đề nhóm đã có đệm trên 16dp:</p>
+  <pre><code>contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 16.dp),</code></pre>
+  <ul>
+    <li><code>{ (letter, group) -&gt; }</code>: tách mỗi cặp trong Map thành 2 biến, giống
+    <code>Object.entries(map).forEach(([letter, group]) =&gt; ...)</code> bên JS.</li>
+    <li><code>key = "header-$letter"</code>: khoá của tiêu đề phải khác khoá của các dòng, nên thêm chữ "header-" phía trước.</li>
+    <li>Thiếu <code>.background(...)</code> thì tiêu đề trong suốt, chữ của dòng cuộn bên dưới sẽ đè lên chữ cái.</li>
+  </ul>
+
+  <p><strong>A5. Nút ↑ cuộn lên đầu.</strong></p>
+  <p>(a) Đầu hàm <code>LazyColumnPage</code>:</p>
+  <pre><code>val listState = rememberLazyListState()
+val scope = rememberCoroutineScope()
+val showScrollTop = listState.firstVisibleItemIndex &gt; 5   // scrolled past a few rows</code></pre>
+  <p>(b) Bọc <code>LazyColumn</code> trong một <code>Box</code> để đặt nút nổi lên trên, và gắn <code>state</code>:</p>
+  <pre><code>Box(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 16.dp),
+    ) {
+        /* same as A4 */
+    }
+
+    if (showScrollTop) {
+        SmallFloatingActionButton(
+            onClick = { scope.launch { listState.animateScrollToItem(0) } },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            containerColor = colors.primary,
+            contentColor = colors.white
+        ) {
+            Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Scroll to top")
+        }
+    }
+}</code></pre>
+  <ul>
+    <li><code>firstVisibleItemIndex</code>: số thứ tự của dòng đang nằm trên cùng màn hình. Tiêu đề nhóm cũng được tính là
+    một dòng.</li>
+    <li><code>animateScrollToItem(0)</code>: cuộn mượt về dòng đầu. Đây là hàm phải chờ (cuộn xong mới xong), nên gọi trong
+    <code>scope.launch</code>, giống <code>showSnackbar</code> ở bài 22.</li>
+    <li>Bên Ionic tương đương: <code>@ViewChild(IonContent) content</code> rồi <code>content.scrollToTop(300)</code>.</li>
+  </ul>
+
+  <p><strong>A6. Kiểm tra.</strong></p>
+  <ul>
+    <li>Mở trang không crash. Cuộn mượt từ "An Nguyen" tới "Yen Chau".</li>
+    <li>Đầu trang có khoảng trống, cuộn lên thì dòng trượt sát lên header (không bị cắt giữa chừng).</li>
+    <li>Cuộn: chữ cái nhóm dính trên đầu, tới nhóm sau thì bị chữ cái mới đẩy lên. Chữ của dòng không lộ qua tiêu đề.</li>
+    <li>Nút ↑ ẩn lúc đầu, hiện khi cuộn xuống, bấm thì cuộn mượt về đầu và nút ẩn lại.</li>
+    <li>Dark Mode: tiêu đề nhóm có nền tối cùng màu trang, avatar chữ đen trên nền tím.</li>
+    <li>Màn 360dp: tên dài không đẩy lệch avatar.</li>
+  </ul>
+
+  <h2>4. Part B: bấm một người thì hiện toast</h2>
+  <p>Tận dụng <code>AppToast</code> chị làm ở bài 22.</p>
+  <p>(a) Cho <code>ContactRow</code> nhận thêm <code>modifier</code>, gắn vào <strong>đầu</strong> chuỗi modifier của
+  <code>Row</code>:</p>
+  <pre><code>private fun ContactRow(contact: Contact, modifier: Modifier = Modifier) {
+    ...
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+    ...</code></pre>
+  <p>(b) Trong trang: thêm <code>snackbarHostState</code>, ô <code>snackbarHost</code>, và <code>clickable</code> cho mỗi dòng:</p>
+  <pre><code>val snackbarHostState = remember { SnackbarHostState() }
+
+AppPage(
+    ...
+    snackbarHost = {
+        SnackbarHost(hostState = snackbarHostState) { data -&gt;
+            AppToast(message = data.visuals.message, icon = Icons.Default.Call)
+        }
+    }
+) { ... }
+
+// inside items(group, ...)
+ContactRow(
+    contact = contact,
+    modifier = Modifier.clickable {
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()   // replace the old toast
+            snackbarHostState.showSnackbar("Calling ${contact.name}...")
+        }
+    }
+)</code></pre>
+  <p><code>clickable</code> đứng <strong>trước</strong> <code>padding</code> nên cả dòng (kể cả phần đệm) bấm được, hiệu ứng
+  gợn sóng phủ hết dòng.</p>
+
+  <div class="callout ask">
+  <p><strong>Thử thách (tuỳ chọn):</strong></p>
+  <ul>
+    <li><strong>Nút ↑ hiện mượt.</strong> Thay <code>if (showScrollTop)</code> bằng
+    <code>AnimatedVisibility(visible = showScrollTop, modifier = Modifier.align(Alignment.BottomEnd))</code>, giống bài animation.</li>
+    <li><strong>Đếm số người.</strong> Thêm <code>item { Text("${contacts.size} contacts") }</code> ở đầu
+    <code>LazyColumn</code>. <code>item</code> (không có s) là thêm <strong>một</strong> dòng lẻ.</li>
+    <li><strong>Ô tìm kiếm.</strong> Thêm <code>AppFormField</code> phía trên danh sách, lọc bằng
+    <code>contacts.filter { it.name.contains(query, ignoreCase = true) }</code> trước khi <code>groupBy</code>.</li>
+  </ul>
+  </div>
+
+  <h2>5. Kiểm tra nhanh</h2>
+  <div class="quiz">
+    <div class="q">1. Trang có <code>AppPage(scrollable = true)</code> và bên trong là <code>LazyColumn</code>. Mở trang thì sao?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: không phải cuộn 2 lần, mà app không chạy được.">Cuộn được nhưng hơi giật</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: verticalScroll cho nội dung cao vô hạn, LazyColumn không biết màn hình cao bao nhiêu để tính số dòng cần vẽ, nên crash với lỗi 'infinity maximum height constraints'.">App crash vì hai khung cuộn lồng nhau</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: LazyColumn vẫn được vẽ, và chính lúc đo kích thước thì bị lỗi.">Danh sách trống, không hiện gì</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">2. Danh sách 10.000 dòng, màn hình thấy được 8 dòng. <code>LazyColumn</code> vẽ khoảng bao nhiêu dòng?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: vẽ hết là cách của Column, không phải LazyColumn.">10.000 dòng</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: chỉ những dòng đang thấy (cộng thêm một ít ở mép để cuộn mượt). Cuộn tới đâu vẽ tới đó.">Khoảng 8 dòng đang hiện (cộng thêm vài dòng ở mép)</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: LazyColumn không vẽ theo từng trang 100 dòng.">100 dòng đầu tiên</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">3. <code>key = { it.id }</code> trong <code>items(...)</code> giống cái gì bên Angular?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: [ngClass] là đổi class CSS.">[ngClass]</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: trackBy cho Angular biết dòng nào là dòng nào. key cũng vậy, nhờ đó khi thêm hoặc xoá một người, Compose không vẽ nhầm dữ liệu sang dòng khác.">trackBy trong *ngFor</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: id trong HTML là để CSS/JS tìm phần tử, không phải để theo dõi danh sách.">thuộc tính id="" của thẻ div</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="callout source">
+  <p><strong>Đọc thêm (nguồn chính thức):</strong>
+  <a href="https://developer.android.com/develop/ui/compose/lists">Lists and grids</a>: <code>LazyColumn</code>,
+  <code>items</code>, <code>key</code>, <code>stickyHeader</code>, <code>rememberLazyListState</code>.</p>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="0022-toast-snackbar.html">← Bài 22</a>
+    <a href="../reference/lo-trinh-ui.html">Lộ trình →</a>
+  </div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script>
+  // mockup: render contacts grouped by letter, scroll-to-top button, toast on tap
+  const CONTACTS = [
+    ['An Nguyen', '0901 234 567'], ['Anh Tran', '0902 345 678'], ['Bao Le', '0903 456 789'], ['Binh Pham', '0904 567 890'],
+    ['Chi Vo', '0905 678 901'], ['Cuong Dang', '0906 789 012'], ['Dung Bui', '0907 890 123'], ['Duc Ho', '0908 901 234'],
+    ['Giang Ngo', '0909 012 345'], ['Hai Do', '0910 123 456'], ['Hanh Ly', '0911 234 567'], ['Hoa Truong', '0912 345 678'],
+    ['Khanh Phan', '0913 456 789'], ['Lan Vu', '0914 567 890'], ['Linh Dinh', '0915 678 901'], ['Long Mai', '0916 789 012'],
+    ['Minh Cao', '0917 890 123'], ['My Luong', '0918 901 234'], ['Nam Ta', '0919 012 345'], ['Ngoc Lam', '0920 123 456'],
+    ['Phuong Ha', '0921 234 567'], ['Quan Kieu', '0922 345 678'], ['Son Trinh', '0923 456 789'], ['Thao Duong', '0924 567 890'],
+    ['Trang Lu', '0925 678 901'], ['Tuan Quach', '0926 789 012'], ['Vy Tang', '0927 890 123'], ['Yen Chau', '0928 901 234']
+  ];
+  document.querySelectorAll('.mockup .phone').forEach(phone => {
+    const scroller = phone.querySelector('.m-list'), inner = phone.querySelector('.m-in');
+    const fab = phone.querySelector('.m-fab'), toast = phone.querySelector('.m-toast');
+    let html = '', last = '';
+    CONTACTS.forEach(([name, tel]) => {
+      if (name[0] !== last) { last = name[0]; html += '<div class="m-head">' + last + '</div>'; }
+      const ini = name.split(' ').map(w => w[0]).join('');
+      html += '<div class="m-contact" data-name="' + name + '"><span class="m-av">' + ini + '</span><span><b>' + name +
+        '</b><small>' + tel + '</small></span></div>';
+    });
+    inner.innerHTML = html;
+    scroller.addEventListener('scroll', () => fab.classList.toggle('show', scroller.scrollTop > 140));
+    fab.addEventListener('click', () => scroller.scrollTo({ top: 0, behavior: 'smooth' }));
+    let timer;
+    inner.querySelectorAll('.m-contact').forEach(row => row.addEventListener('click', () => {
+      clearTimeout(timer);
+      toast.querySelector('.msg').textContent = 'Calling ' + row.dataset.name + '...';
+      toast.classList.add('show');
+      timer = setTimeout(() => toast.classList.remove('show'), 4000);
+    }));
+  });
+</script>
+</body>
+</html>

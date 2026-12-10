@@ -22,43 +22,43 @@ import androidx.compose.ui.unit.dp
 //layout shared padding for all pages
 fun AppPage(
     modifier: Modifier = Modifier,
-    scrollable: Boolean=true,
-    contentPadding: PaddingValues= PaddingValues(
+    scrollable: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(
         start = 24.dp,
         top = 28.dp,
         end = 24.dp,
         bottom = 24.dp
     ),//padding common 20px
-    horizontalAlignment: Alignment.Horizontal=Alignment.Start,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     topBar: @Composable () -> Unit = {},// top bar
     bottomBar: @Composable () -> Unit = {},// bottom bar
     snackbarHost: @Composable () -> Unit = {},//toast snack bar
+    floatingButton: @Composable () -> Unit = {},//floating button
+    contentWindowInsets: WindowInsets = WindowInsets.safeDrawing,//safe area
     content: @Composable ColumnScope.() -> Unit,//content pages
-  )
-
-{
+) {
     Scaffold(
-        modifier=modifier,
+        modifier = modifier,
         containerColor = Color.Transparent,
         topBar = topBar,
         bottomBar = bottomBar,
         snackbarHost = snackbarHost,
-        contentWindowInsets = WindowInsets.safeDrawing, //avoid notch + keyboard
-    ) {  innerPadding ->
+        floatingActionButton = floatingButton,
+        contentWindowInsets = contentWindowInsets, //avoid notch + keyboard
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .then(
-                    if(scrollable)
+                    if (scrollable)
                         Modifier.verticalScroll(rememberScrollState())
                     else
                         Modifier
                 )
                 .padding(innerPadding)
-                .padding(contentPadding)
-            ,
+                .padding(contentPadding),
             verticalArrangement = Arrangement.Top,
-            horizontalAlignment=horizontalAlignment
+            horizontalAlignment = horizontalAlignment
         )
         {
             content()

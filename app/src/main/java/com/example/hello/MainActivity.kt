@@ -95,6 +95,11 @@ class MainActivity : ComponentActivity() {
                     composable(route = "toast") {
                         ToastPage(modifier = Modifier.fillMaxSize(), navController = navController)
                     }
+                    composable(route = "lazy_column") {
+                        LazyColumnPage(modifier = Modifier.fillMaxSize(), navController = navController)
+                    }
+
+
                 }
             }
         }

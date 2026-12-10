@@ -34,7 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.hello.ui.components.badge.AppBadge
+import com.example.hello.ui.components.badge.AppStatusBadge
 import com.example.hello.ui.components.badge.AppBadgeColor
 import com.example.hello.ui.components.card.AppCard
 import com.example.hello.ui.components.layout.AppPage
@@ -281,10 +281,10 @@ private fun GroupBadge(){
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        AppBadge(text="Pending", color = AppBadgeColor.Light)
-        AppBadge("Active")
-        AppBadge("Expired", color = AppBadgeColor.Danger)
-        AppBadge("Pending", color = AppBadgeColor.Secondary)
+        AppStatusBadge(text="Pending", color = AppBadgeColor.Light)
+        AppStatusBadge("Active")
+        AppStatusBadge("Expired", color = AppBadgeColor.Danger)
+        AppStatusBadge("Pending", color = AppBadgeColor.Secondary)
     }
 
 }
