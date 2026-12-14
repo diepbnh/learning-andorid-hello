@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Bài 25 · Chip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/lesson-style.css">
+<style>
+  /* lesson 25 mockup blocks (1dp ≈ 0.75px) */
+  .m-cp .m-scroll { padding: 48px 18px 18px; font-size: 11px; }
+  .m-cp .m-section { margin: 15px 0 8px; }
+  .m-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .m-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; box-sizing: border-box;
+    border: 0.75px solid var(--app-light); border-radius: 6px; background: transparent; color: var(--app-text);
+    font: inherit; font-size: 10.5px; cursor: pointer; transition: background .15s, color .15s; }
+  .m-chip svg { width: 13.5px; height: 13.5px; fill: currentColor; flex: none; }
+  .m-chip.assist svg { fill: var(--app-primary); }
+  .m-chip.pill { border-radius: 999px; }
+  .m-chip.on { background: var(--app-primary); border-color: var(--app-primary); color: var(--app-on-primary); }
+  .m-chip.tag { padding-right: 6px; }
+  .m-empty { opacity: .5; font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">Bài 25 · <a href="../reference/lo-trinh-ui.html">Lộ trình</a></div>
+  <h1>Chip: nút nhỏ, bộ lọc và thẻ tag</h1>
+
+  <div class="callout">
+  <p>Chip là những ô nhỏ bo góc, thường xếp thành hàng. Bên Ionic là <code>ion-chip</code>. Trong app chị sẽ gặp 3 kiểu:</p>
+  <ul>
+    <li><code>AssistChip</code>: <strong>nút hành động nhỏ</strong> có icon, ví dụ "Add to calendar", "Share".</li>
+    <li><code>FilterChip</code>: <strong>bộ lọc</strong> bật tắt được, ví dụ chọn loại xe "Sedan / SUV / Truck". Đang chọn thì
+    đổi màu và hiện dấu ✓.</li>
+    <li><code>InputChip</code>: <strong>thẻ tag</strong> người dùng đã nhập, có dấu ✕ để xoá, ví dụ kỹ năng "Android",
+    "Kotlin".</li>
+  </ul>
+  <p><strong>Part A</strong>: trang <code>ChipPage</code> có đủ 3 kiểu. <strong>Part B</strong> (tuỳ chọn): component
+  <code>AppChip</code> mang style của app.</p>
+  </div>
+
+  <h2>Kết quả mong đợi</h2>
+  <p>Trang <strong>Chip</strong> mở từ link "Chip" trong <code>TemplatePage</code>. Hình dưới <strong>bấm thử được</strong>:
+  bấm một bộ lọc để chọn nó, bấm vào tag để xoá.</p>
+
+  <div class="mockup-row">
+    <figure class="mockup">
+      <div class="phone has-header m-cp">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Chip</span><span class="m-ib"></span></div>
+        <div class="m-scroll"></div>
+        <div class="m-home-indicator" style="z-index:5"></div>
+      </div>
+      <figcaption>Light Mode</figcaption>
+    </figure>
+    <figure class="mockup dark">
+      <div class="phone has-header m-cp">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Chip</span><span class="m-ib"></span></div>
+        <div class="m-scroll"></div>
+        <div class="m-home-indicator" style="z-index:5"></div>
+      </div>
+      <figcaption>Dark Mode</figcaption>
+    </figure>
+  </div>
+  <p class="mockup-note">Chú ý khi so sánh: chip cao 32dp, chữ 14sp, các chip cách nhau 8dp, hết chỗ thì
+  <strong>tự xuống dòng</strong>. Viền 1dp <code>colors.light</code>. Assist chip bo 8dp, icon 18dp màu
+  <code>colors.primary</code>. Filter chip bo tròn hẳn (hình viên thuốc); chip đang chọn nền <code>colors.primary</code>,
+  chữ và dấu ✓ <code>colors.white</code>; chip chưa chọn nền trong suốt, không có dấu ✓. Tag có dấu ✕ 18dp bên phải.</p>
+
+  <h2>1. So với web</h2>
+  <pre><code>&lt;!-- Ionic --&gt;                                        // Compose
+&lt;ion-chip&gt;                                              AssistChip(
+  &lt;ion-icon name="calendar"&gt;&lt;/ion-icon&gt;                    onClick = { },
+  &lt;ion-label&gt;Add to calendar&lt;/ion-label&gt;                   label = { Text("Add to calendar") },
+&lt;/ion-chip&gt;                                                 leadingIcon = { Icon(...) }
+                                                        )
+&lt;ion-chip [class.active]="selected === 'SUV'"           FilterChip(
+          (click)="selected = 'SUV'"&gt;SUV&lt;/ion-chip&gt;          selected = selected == "SUV",
+                                                            onClick = { selected = "SUV" },
+                                                            label = { Text("SUV") }
+                                                        )</code></pre>
+  <p>Bên Ionic chị phải tự viết class <code>.active</code> để đổi màu. <code>FilterChip</code> có sẵn tham số
+  <code>selected</code>: chỉ cần truyền <code>true</code> / <code>false</code>, chip tự đổi màu.</p>
+
+  <h2>2. Những điều mới</h2>
+  <table>
+    <tr><th>Thứ mới</th><th>Dùng để</th></tr>
+    <tr><td><code>AssistChip</code>, <code>FilterChip</code>, <code>InputChip</code></td><td>3 kiểu chip ở trên. Cả 3 đều nhận <code>label = { Text(...) }</code> và <code>onClick</code></td></tr>
+    <tr><td><code>selected</code></td><td>chip đang được chọn hay không (chỉ có ở <code>FilterChip</code> và <code>InputChip</code>)</td></tr>
+    <tr><td><code>leadingIcon</code>, <code>trailingIcon</code></td><td>icon bên trái, bên phải chữ</td></tr>
+    <tr><td><code>FilterChipDefaults.filterChipColors(...)</code></td><td>đổi màu chip, có cặp màu riêng cho lúc chọn (<code>selected...</code>) và lúc chưa chọn</td></tr>
+    <tr><td><code>FlowRow</code></td><td>hàng ngang <strong>tự xuống dòng</strong> khi hết chỗ, giống <code>display: flex; flex-wrap: wrap</code>. Chị đã dùng ở <code>BadgePage</code></td></tr>
+    <tr><td><code>list.forEach { item -&gt; }</code></td><td>lặp qua danh sách để vẽ nhiều chip, giống <code>*ngFor</code></td></tr>
+  </table>
+
+  <h2>3. Part A: làm từng bước</h2>
+
+  <p><strong>A1. Tạo trang.</strong> Làm giống <code>LoadingPage</code>:</p>
+  <ul>
+    <li>Tạo <code>ChipPage.kt</code>: <code>AppPage</code> + <code>AppTopBar(title = "Chip")</code>, nút Back.</li>
+    <li>Thêm route <code>"chip"</code> trong <code>MainActivity</code>, sau route <code>"loading"</code>.</li>
+    <li>Thêm link "Chip" trong <code>TemplatePage</code>, sau link "Loading".</li>
+  </ul>
+
+  <p><strong>A2. Assist chip: nút nhỏ có icon.</strong> Tiêu đề "Assist chip", rồi:</p>
+  <pre><code>FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    AssistChip(
+        onClick = { },
+        label = { Text("Add to calendar") },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Default.DateRange,
+                contentDescription = null,
+                modifier = Modifier.size(AssistChipDefaults.IconSize)   // 18dp
+            )
+        },
+        colors = AssistChipDefaults.assistChipColors(
+            labelColor = colors.text,
+            leadingIconContentColor = colors.primary
+        ),
+        border = AssistChipDefaults.assistChipBorder(
+            enabled = true,
+            borderColor = colors.light
+        )
+    )
+
+    // second chip: copy the one above, change text to "Share" and icon to Icons.Default.Share
+}</code></pre>
+  <ul>
+    <li><code>label = { Text(...) }</code>: chữ được truyền vào dạng <strong>khối <code>{ }</code></strong>, không phải
+    <code>text = "..."</code>. Nhờ vậy chị có thể đặt bất cứ thứ gì vào, không chỉ chữ.</li>
+    <li><code>contentDescription = null</code>: icon chỉ để trang trí, chữ bên cạnh đã nói rõ ý nghĩa nên không cần mô tả cho
+    trình đọc màn hình.</li>
+    <li>Không truyền <code>colors</code> và <code>border</code> thì chip lấy màu mặc định của Material, lệch với màu app
+    (giống spinner ở bài 24).</li>
+  </ul>
+
+  <p><strong>A3. Filter chip: chọn một loại xe.</strong> Đây là phần chính của bài.</p>
+  <p>(a) Đầu hàm <code>ChipPage</code>:</p>
+  <pre><code>val carTypes = listOf("All", "Sedan", "SUV", "Truck", "Electric")
+var selectedType by remember { mutableStateOf("All") }</code></pre>
+  <p>(b) Tiêu đề "Filter chip", rồi:</p>
+  <pre><code>FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp)
+) {
+    carTypes.forEach { type -&gt;
+        val isSelected = type == selectedType
+
+        FilterChip(
+            selected = isSelected,
+            onClick = { selectedType = type },
+            label = { Text(type) },
+            leadingIcon = if (isSelected) {
+                { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+            } else null,
+            shape = RoundedCornerShape(50),          // pill shape
+            colors = FilterChipDefaults.filterChipColors(
+                labelColor = colors.text,
+                selectedContainerColor = colors.primary,
+                selectedLabelColor = colors.white,
+                selectedLeadingIconColor = colors.white
+            ),
+            border = FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = isSelected,
+                borderColor = colors.light
+            )
+        )
+    }
+}</code></pre>
+  <ul>
+    <li><code>carTypes.forEach { type -&gt; ... }</code>: vẽ một chip cho mỗi loại xe, giống
+    <code>*ngFor="let type of carTypes"</code>. Thêm loại xe mới chỉ cần thêm chữ vào <code>listOf(...)</code>.</li>
+    <li><code>val isSelected = type == selectedType</code>: chip này có đang được chọn không. Tính một lần, dùng 3 chỗ.</li>
+    <li><code>leadingIcon = if (...) { { Icon(...) } } else null</code>: chỉ chip đang chọn mới có dấu ✓. Hai lớp ngoặc
+    <code>{ { } }</code> là đúng: lớp ngoài của <code>if</code>, lớp trong là "khối vẽ icon". <code>null</code> nghĩa là
+    không có icon.</li>
+    <li><code>RoundedCornerShape(50)</code>: số không có <code>.dp</code> là <strong>phần trăm</strong>, 50% thành viên
+    thuốc, giống <code>border-radius: 999px</code>.</li>
+    <li>Màu có 2 bộ: <code>labelColor</code> cho lúc <strong>chưa chọn</strong>, <code>selectedLabelColor</code> cho lúc
+    <strong>đang chọn</strong>. Chip tự đổi giữa 2 bộ theo <code>selected</code>.</li>
+  </ul>
+  <p>Chạy thử: thu nhỏ màn hình (hoặc thêm vài loại xe) để thấy <code>FlowRow</code> tự đẩy chip xuống dòng.</p>
+
+  <p><strong>A4. Input chip: thẻ tag có dấu ✕.</strong> Tiêu đề "Tags", rồi 3 chip giống nhau, mỗi cái một chữ:
+  "Android", "Compose", "Kotlin":</p>
+  <pre><code>FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp)
+) {
+    InputChip(
+        selected = false,
+        onClick = { },
+        label = { Text("Android") },
+        trailingIcon = {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "Remove Android",
+                modifier = Modifier.size(InputChipDefaults.IconSize)
+            )
+        },
+        colors = InputChipDefaults.inputChipColors(
+            labelColor = colors.text,
+            trailingIconColor = colors.text
+        ),
+        border = InputChipDefaults.inputChipBorder(
+            enabled = true,
+            selected = false,
+            borderColor = colors.light
+        )
+    )
+    // "Compose" and "Kotlin": same as above
+}</code></pre>
+  <p>Ở đây dấu ✕ có <code>contentDescription</code> vì nó là một nút thật (xoá tag), người dùng trình đọc màn hình cần biết
+  nó làm gì.</p>
+  <div class="callout ask">
+  <p><strong>Muốn bấm là xoá thật (tuỳ chọn)?</strong> Thay 3 chip viết tay bằng danh sách:</p>
+  <pre><code>// top of ChipPage
+val tags = remember { mutableStateListOf("Android", "Compose", "Kotlin") }
+
+// inside FlowRow
+tags.forEach { tag -&gt;
+    InputChip(
+        selected = false,
+        onClick = { tags.remove(tag) },     // tap → remove
+        label = { Text(tag) },
+        ...
+    )
+}</code></pre>
+  <p><code>mutableStateListOf</code> là danh sách mà Compose "theo dõi": xoá một phần tử thì màn hình tự vẽ lại. Dùng
+  <code>listOf</code> thường thì không xoá được.</p>
+  </div>
+
+  <p><strong>A5. Kiểm tra.</strong></p>
+  <ul>
+    <li>Assist chip: icon màu primary, chữ màu <code>colors.text</code>, viền nhạt. Bấm có hiệu ứng gợn sóng.</li>
+    <li>Filter chip: lúc mở trang "All" đang chọn (nền primary, có ✓). Bấm "SUV" thì "SUV" sáng lên, "All" tắt. Luôn chỉ
+    có <strong>một</strong> chip được chọn.</li>
+    <li>Khi chip có thêm dấu ✓, các chip bên cạnh bị đẩy sang. Đó là bình thường.</li>
+    <li>Màn 360dp: chip tự xuống dòng, không bị cắt mất ở mép phải.</li>
+    <li>Dark Mode: chip chưa chọn chữ trắng, viền <code>colors.light</code> khá mờ trên nền tối (đúng màu token, nếu thiết kế cần rõ hơn thì hỏi designer); chip đang chọn nền tím, chữ đen (giống nút
+    <code>AppButton</code>).</li>
+  </ul>
+
+  <h2>4. Part B: <code>AppChip</code></h2>
+  <p>Ở A3, mỗi <code>FilterChip</code> phải viết lại <code>shape</code>, <code>colors</code>, <code>border</code>. Gom vào
+  một component để cả app dùng chung một kiểu chip.</p>
+  <p>Tạo <code>ui/components/chip/AppChip.kt</code>:</p>
+  <pre><code>@Composable
+fun AppChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -&gt; Unit,
+    modifier: Modifier = Modifier
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(text) },
+        modifier = modifier,
+        leadingIcon = /* same as A3, using selected */,
+        shape = RoundedCornerShape(50),
+        colors = /* same as A3 */,
+        border = /* same as A3, using selected */
+    )
+}</code></pre>
+  <p>Dùng trong <code>ChipPage</code>:</p>
+  <pre><code>carTypes.forEach { type -&gt;
+    AppChip(
+        text = type,
+        selected = type == selectedType,
+        onClick = { selectedType = type }
+    )
+}</code></pre>
+  <p>Giống <code>AppButton</code>: component chỉ lo phần <strong>nhìn</strong>, còn chip nào đang chọn thì trang quyết định
+  (trang giữ biến <code>selectedType</code>).</p>
+
+  <div class="callout ask">
+  <p><strong>Thử thách (tuỳ chọn):</strong></p>
+  <ul>
+    <li><strong>Chọn nhiều.</strong> Đổi <code>selectedType</code> thành
+    <code>val selectedTypes = remember { mutableStateListOf("All") }</code>. Bấm thì
+    <code>if (type in selectedTypes) selectedTypes.remove(type) else selectedTypes.add(type)</code>, và
+    <code>selected = type in selectedTypes</code>.</li>
+    <li><strong>Chip cuộn ngang một hàng</strong> (kiểu thanh lọc trên đầu trang): thay <code>FlowRow</code> bằng
+    <code>Row(modifier = Modifier.horizontalScroll(rememberScrollState()))</code>.</li>
+  </ul>
+  </div>
+
+  <h2>5. Kiểm tra nhanh</h2>
+  <div class="quiz">
+    <div class="q">1. Màn hình cần một hàng bộ lọc "Sedan / SUV / Truck", bấm để chọn. Dùng chip nào?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: AssistChip là nút hành động, không có trạng thái chọn.">AssistChip</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: FilterChip có tham số selected, tự đổi màu và hiện dấu ✓ khi được chọn.">FilterChip</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: InputChip dùng cho thẻ người dùng đã nhập, thường có dấu ✕ để xoá.">InputChip</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">2. 8 chip nằm trong một <code>Row</code>, màn hình hẹp thì sao?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: Row không bao giờ tự xuống dòng. Đó là việc của FlowRow.">Tự xuống dòng</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: Row giữ tất cả trên một hàng, chip cuối bị bóp nhỏ hoặc tràn ra ngoài màn hình. Dùng FlowRow để tự xuống dòng, hoặc Row + horizontalScroll để cuộn ngang.">Chip cuối bị bóp hoặc tràn ra ngoài</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: Row không có thanh cuộn nếu không thêm horizontalScroll.">Tự có thanh cuộn ngang</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">3. <code>RoundedCornerShape(50)</code> và <code>RoundedCornerShape(50.dp)</code> khác nhau thế nào?</div>
+    <div class="options">
+      <button class="opt" data-correct="true" data-feedback="Đúng: số trơn là phần trăm (50% → bo tròn hẳn hai đầu, chip cao bao nhiêu cũng vậy). Có .dp là bo cố định 50dp.">50 là 50%, còn 50.dp là bo cố định 50dp</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: thiếu .dp không phải là lỗi, Kotlin hiểu đó là phần trăm.">Giống nhau, chỉ là thiếu .dp</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: RoundedCornerShape(50) vẫn chạy bình thường.">RoundedCornerShape(50) bị lỗi</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="callout source">
+  <p><strong>Đọc thêm (nguồn chính thức):</strong>
+  <a href="https://developer.android.com/develop/ui/compose/components/chip">Chip</a>: <code>AssistChip</code>,
+  <code>FilterChip</code>, <code>InputChip</code>, <code>SuggestionChip</code>.</p>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="0024-loading.html">← Bài 24</a>
+    <a href="../reference/lo-trinh-ui.html">Lộ trình →</a>
+  </div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script>
+  // mockup: assist chips, single-select filter chips, removable tags
+  const ICON = {
+    cal: '<svg viewBox="0 0 24 24"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg>',
+    share: '<svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a2.7 2.7 0 0 0 0-1.39l7.05-4.11A2.99 2.99 0 1 0 15 5c0 .24.04.47.09.7L8.04 9.81a3 3 0 1 0 0 4.38l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>',
+    close: '<svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>'
+  };
+  const TYPES = ['All', 'Sedan', 'SUV', 'Truck', 'Electric'];
+  document.querySelectorAll('.m-cp').forEach(phone => {
+    const scroll = phone.querySelector('.m-scroll');
+    let selected = 'All', tags = ['Android', 'Compose', 'Kotlin'];
+    function render() {
+      scroll.innerHTML =
+        '<div class="m-section">Assist chip</div><div class="m-chips">' +
+        '<button class="m-chip assist">' + ICON.cal + 'Add to calendar</button>' +
+        '<button class="m-chip assist">' + ICON.share + 'Share</button></div>' +
+        '<div class="m-section">Filter chip</div><div class="m-chips">' +
+        TYPES.map(t => '<button class="m-chip pill' + (t === selected ? ' on' : '') + '" data-type="' + t + '">' +
+          (t === selected ? ICON.check : '') + t + '</button>').join('') + '</div>' +
+        '<div class="m-section">Tags</div><div class="m-chips">' +
+        (tags.length ? tags.map(t => '<button class="m-chip tag" data-tag="' + t + '">' + t + ICON.close + '</button>').join('')
+          : '<span class="m-empty">No tags</span>') + '</div>';
+      scroll.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { selected = b.dataset.type; render(); });
+      scroll.querySelectorAll('[data-tag]').forEach(b => b.onclick = () => { tags = tags.filter(x => x !== b.dataset.tag); render(); });
+    }
+    render();
+  });
+</script>
+</body>
+</html>

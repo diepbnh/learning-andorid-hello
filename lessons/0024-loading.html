@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Bài 24 · Loading</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/lesson-style.css">
+<style>
+  /* lesson 24 mockup blocks (1dp ≈ 0.75px) */
+  .m-ld .m-scroll { padding: 48px 18px 18px; font-size: 11px; }
+  .m-ld .m-section { margin: 15px 0 8px; }
+  .m-row { display: flex; align-items: center; gap: 18px; }
+  .m-spin { width: 30px; height: 30px; border-radius: 50%; box-sizing: border-box; flex: none;
+    border: 3px solid transparent; border-top-color: var(--app-primary); border-right-color: var(--app-primary);
+    animation: m-rot 0.9s linear infinite; }
+  .m-spin.sm { width: 18px; height: 18px; border-width: 1.5px; }
+  .m-spin.track { border-color: var(--app-light); border-top-color: var(--app-primary); }
+  .m-spin.on-btn { width: 13.5px; height: 13.5px; border-width: 1.5px;
+    border-top-color: var(--app-on-primary); border-right-color: var(--app-on-primary); }
+  @keyframes m-rot { to { transform: rotate(360deg); } }
+  .m-bar { position: relative; height: 3px; border-radius: 3px; overflow: hidden; background: var(--app-light); }
+  .m-bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 3px; background: var(--app-primary); }
+  .m-bar.indet i { width: 40%; animation: m-slide 1.4s ease-in-out infinite; }
+  @keyframes m-slide { from { left: -40%; } to { left: 100%; } }
+  .m-bar.thick { height: 6px; flex: 1; }
+  .m-pct { font-weight: 600; width: 26px; text-align: right; }
+  .m-ring { width: 30px; height: 30px; flex: none; border-radius: 50%;
+    background: conic-gradient(var(--app-primary) 75%, var(--app-light) 0);
+    -webkit-mask: radial-gradient(circle, transparent 12px, #000 12.5px); mask: radial-gradient(circle, transparent 12px, #000 12.5px); }
+  .m-ld .m-btn { display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0;
+    background: var(--app-primary); color: var(--app-on-primary); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .m-full { position: absolute; inset: 0; z-index: 4; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.6); cursor: pointer; }
+  .mockup.dark .m-full { background: rgba(0,0,0,0.3); }
+  .m-full.show { display: flex; }
+  .m-full .box { background: var(--app-surface); border-radius: 12px; padding: 18px 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">Bài 24 · <a href="../reference/lo-trinh-ui.html">Lộ trình</a></div>
+  <h1>Loading: spinner và thanh tiến trình</h1>
+
+  <div class="callout">
+  <p>Khi app đang chờ (gọi API, lưu dữ liệu, tải ảnh…), người dùng cần thấy "app đang làm việc", không phải màn hình đứng
+  im. Bên Ionic chị dùng <code>ion-spinner</code>, <code>ion-progress-bar</code> và <code>ion-loading</code>. Compose có 2
+  thành phần:</p>
+  <ul>
+    <li><code>CircularProgressIndicator</code>: vòng tròn xoay, giống <code>ion-spinner</code>.</li>
+    <li><code>LinearProgressIndicator</code>: thanh ngang, giống <code>ion-progress-bar</code>.</li>
+  </ul>
+  <p>Mỗi cái có 2 kiểu: <strong>không biết bao lâu</strong> (chạy mãi) và <strong>biết phần trăm</strong> (ví dụ 60%).</p>
+  <p><strong>Part A</strong>: trang <code>LoadingPage</code> trưng bày đủ các kiểu, thêm nút "Saving..." và màn loading che
+  toàn trang. <strong>Part B</strong> (tuỳ chọn): thêm tham số <code>loading</code> cho <code>AppButton</code>.</p>
+  <p>Bài này chỉ làm <strong>giao diện</strong>: bật tắt loading bằng nút bấm, không gọi API thật.</p>
+  </div>
+
+  <h2>Kết quả mong đợi</h2>
+  <p>Trang <strong>Loading</strong> mở từ link "Loading" trong <code>TemplatePage</code>. Hình dưới <strong>bấm thử
+  được</strong>: bấm "Save" để đổi qua lại "Saving...", bấm "Show loading" để hiện màn chờ (bấm ra ngoài để đóng).</p>
+
+  <div class="mockup-row">
+    <figure class="mockup">
+      <div class="phone has-header m-ld">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Loading</span><span class="m-ib"></span></div>
+        <div class="m-scroll"></div>
+        <div class="m-full"><div class="box"><span class="m-spin"></span>Loading...</div></div>
+        <div class="m-home-indicator" style="z-index:5"></div>
+      </div>
+      <figcaption>Light Mode</figcaption>
+    </figure>
+    <figure class="mockup dark">
+      <div class="phone has-header m-ld">
+        <div class="m-topbar"><span class="m-ib"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><span class="t">Loading</span><span class="m-ib"></span></div>
+        <div class="m-scroll"></div>
+        <div class="m-full"><div class="box"><span class="m-spin"></span>Loading...</div></div>
+        <div class="m-home-indicator" style="z-index:5"></div>
+      </div>
+      <figcaption>Dark Mode</figcaption>
+    </figure>
+  </div>
+  <p class="mockup-note">Chú ý khi so sánh: spinner mặc định 40dp, nét 4dp. Spinner nhỏ 24dp, nét 2dp. Spinner thứ 3 có
+  <strong>vòng nền</strong> màu <code>colors.light</code>. Thanh ngang rộng hết, cao 4dp. Thanh 60% cao 8dp, đầu bo tròn, chữ
+  "60%" bên phải cách 12dp. Vòng 75% cạnh nó. Nút "Saving..." có spinner 18dp nét 2dp màu <code>colors.white</code>, cách chữ
+  8dp. Màn loading: nền tối mờ, hộp <code>colors.backgroundCard</code> bo 16dp, đệm 24dp, spinner cách chữ 16dp.</p>
+
+  <h2>1. So với web</h2>
+  <pre><code>&lt;!-- Ionic --&gt;                                     // Compose
+&lt;ion-spinner&gt;&lt;/ion-spinner&gt;                         CircularProgressIndicator()
+&lt;ion-progress-bar type="indeterminate"&gt;              LinearProgressIndicator()
+&lt;ion-progress-bar value="0.6"&gt;                       LinearProgressIndicator(progress = { 0.6f })
+&lt;ion-button&gt;&lt;ion-spinner&gt; Saving...&lt;/ion-button&gt;    Button { CircularProgressIndicator(); Text("Saving...") }
+loadingCtrl.create({ message: 'Loading...' })        Dialog { CircularProgressIndicator(); Text("Loading...") }</code></pre>
+  <p>Giống Ionic: không truyền giá trị thì chạy mãi, truyền giá trị từ <code>0</code> tới <code>1</code> thì hiện phần trăm.</p>
+
+  <h2>2. Những điều mới</h2>
+  <table>
+    <tr><th>Thứ mới</th><th>Dùng để</th></tr>
+    <tr><td><code>CircularProgressIndicator()</code></td><td>vòng xoay. Mặc định 40dp, nét 4dp</td></tr>
+    <tr><td><code>LinearProgressIndicator()</code></td><td>thanh ngang. Mặc định cao 4dp, <strong>không</strong> tự rộng hết, cần <code>fillMaxWidth()</code></td></tr>
+    <tr><td><code>color</code>, <code>trackColor</code></td><td>màu phần chạy và màu vòng/thanh nền phía sau</td></tr>
+    <tr><td><code>strokeWidth</code></td><td>độ dày nét của vòng tròn, giống <code>border-width</code></td></tr>
+    <tr><td><code>progress = { 0.6f }</code></td><td>tiến trình 60%. Viết trong <code>{ }</code> vì là hàm trả về số (Compose đọc lại mỗi lần vẽ, không vẽ lại cả trang)</td></tr>
+    <tr><td><code>strokeCap = StrokeCap.Round</code></td><td>bo tròn hai đầu nét, giống <code>stroke-linecap: round</code> bên SVG</td></tr>
+  </table>
+
+  <h2>3. Part A: làm từng bước</h2>
+
+  <p><strong>A1. Tạo trang.</strong> Làm giống <code>LazyColumnPage</code>:</p>
+  <ul>
+    <li>Tạo <code>LoadingPage.kt</code>: <code>AppPage</code> + <code>AppTopBar(title = "Loading")</code>, nút Back.</li>
+    <li>Thêm route <code>"loading"</code> trong <code>MainActivity</code>, sau route <code>"lazy_column"</code>.</li>
+    <li>Thêm link "Loading" trong <code>TemplatePage</code>, sau link "Lazy Column".</li>
+  </ul>
+  <p>Trang này cuộn bình thường (không có <code>LazyColumn</code>), nên giữ <code>scrollable = true</code> và padding mặc
+  định của <code>AppPage</code>.</p>
+
+  <p><strong>A2. Spinner (vòng xoay).</strong> Thêm tiêu đề nhỏ "Spinner" rồi một <code>Row</code> chứa 3 spinner:</p>
+  <pre><code>Row(
+    horizontalArrangement = Arrangement.spacedBy(24.dp),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    // 1. default: 40dp, stroke 4dp
+    CircularProgressIndicator(color = colors.primary)
+
+    // 2. small
+    CircularProgressIndicator(
+        modifier = Modifier.size(24.dp),
+        color = colors.primary,
+        strokeWidth = 2.dp
+    )
+
+    // 3. with a light track behind
+    CircularProgressIndicator(
+        color = colors.primary,
+        trackColor = colors.light
+    )
+}</code></pre>
+  <ul>
+    <li>Đổi kích thước bằng <code>Modifier.size(...)</code>, đổi độ dày bằng <code>strokeWidth</code>. Hai cái này độc lập: thu
+    nhỏ mà quên giảm nét thì spinner trông rất "mập".</li>
+    <li>Luôn truyền <code>color = colors.primary</code>. Không truyền thì Compose lấy màu của Material (tím mặc định), lệch với
+    màu app.</li>
+  </ul>
+
+  <p><strong>A3. Thanh ngang chạy mãi.</strong> Tiêu đề "Progress bar", rồi:</p>
+  <pre><code>LinearProgressIndicator(
+    modifier = Modifier.fillMaxWidth(),
+    color = colors.primary,
+    trackColor = colors.light
+)</code></pre>
+  <p>Thiếu <code>fillMaxWidth()</code> thì thanh chỉ dài 240dp. Khác <code>ion-progress-bar</code> tự rộng 100%.</p>
+
+  <p><strong>A4. Biết phần trăm.</strong> Tiêu đề "Progress 60%", rồi một <code>Row</code>: thanh 60% + chữ, và vòng 75%:</p>
+  <pre><code>Row(verticalAlignment = Alignment.CenterVertically) {
+    LinearProgressIndicator(
+        progress = { 0.6f },
+        modifier = Modifier
+            .weight(1f)
+            .height(8.dp),
+        color = colors.primary,
+        trackColor = colors.light,
+        strokeCap = StrokeCap.Round
+    )
+    Spacer(modifier = Modifier.width(12.dp))
+    Text("60%", fontWeight = FontWeight.SemiBold)
+    Spacer(modifier = Modifier.width(24.dp))
+    CircularProgressIndicator(
+        progress = { 0.75f },
+        color = colors.primary,
+        trackColor = colors.light
+    )
+}</code></pre>
+  <ul>
+    <li><code>.weight(1f)</code>: thanh chiếm hết chỗ còn lại trong <code>Row</code>, giống <code>flex: 1</code>.</li>
+    <li>Chạy lên chị sẽ thấy giữa phần đã chạy và phần nền có một <strong>khe hở nhỏ</strong>, cuối thanh có một
+    <strong>chấm tròn</strong>. Đó là kiểu mới của Material 3. Nếu thiết kế muốn thanh liền như web, thêm
+    <code>gapSize = 0.dp</code> và <code>drawStopIndicator = {}</code>.</li>
+    <li><code>StrokeCap</code> import từ <code>androidx.compose.ui.graphics.StrokeCap</code>.</li>
+  </ul>
+
+  <p><strong>A5. Nút "Saving...".</strong> Bấm "Save" thì nút hiện spinner + "Saving...", bấm lần nữa thì trở lại.</p>
+  <pre><code>// top of LoadingPage
+var isSaving by remember { mutableStateOf(false) }
+
+// in the page
+Button(
+    onClick = { isSaving = !isSaving },
+    modifier = Modifier
+        .fillMaxWidth()
+        .height(48.dp),
+    colors = ButtonDefaults.buttonColors(
+        containerColor = colors.primary,
+        contentColor = colors.white
+    )
+) {
+    if (isSaving) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(18.dp),
+            color = colors.white,
+            strokeWidth = 2.dp
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text("Saving...")
+    } else {
+        Text("Save")
+    }
+}</code></pre>
+  <ul>
+    <li>Bên trong <code>Button { }</code> đã là một hàng ngang, nên spinner và chữ tự nằm cạnh nhau, không cần bọc
+    <code>Row</code>.</li>
+    <li>Ở đây dùng <code>Button</code> gốc vì <code>AppButton</code> chỉ nhận <code>text</code>. Part B sẽ thêm loading vào
+    <code>AppButton</code>.</li>
+    <li>App thật: <code>isSaving = true</code> khi bắt đầu gọi API, <code>false</code> khi xong. Bài này chỉ bấm tay để xem
+    giao diện.</li>
+  </ul>
+
+  <p><strong>A6. Màn loading che toàn trang.</strong> Giống <code>ion-loading</code>. Dùng lại <code>Dialog</code> của bài 10:</p>
+  <pre><code>// top of LoadingPage
+var showLoading by remember { mutableStateOf(false) }
+
+// in the page
+AppButton(text = "Show loading", onClick = { showLoading = true })
+
+if (showLoading) {
+    Dialog(onDismissRequest = { showLoading = false }) {
+        Column(
+            modifier = Modifier
+                .background(colors.backgroundCard, RoundedCornerShape(16.dp))
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            CircularProgressIndicator(color = colors.primary)
+            Spacer(modifier = Modifier.height(16.dp))
+            Text("Loading...", color = colors.text)
+        }
+    }
+}</code></pre>
+  <ul>
+    <li><code>Dialog</code> tự có lớp nền tối mờ và chặn bấm vào trang phía sau, đúng thứ màn loading cần.</li>
+    <li>Ở bài này bấm ra ngoài hoặc nút Back thì đóng (để chị test). App thật thường <strong>không cho</strong> đóng tay:
+    thêm <code>properties = DialogProperties(dismissOnClickOutside = false, dismissOnBackPress = false)</code> và tự tắt khi
+    API xong.</li>
+  </ul>
+
+  <p><strong>A7. Kiểm tra.</strong></p>
+  <ul>
+    <li>3 spinner xoay, cùng màu <code>colors.primary</code>, spinner nhỏ nét mảnh. Spinner thứ 3 thấy vòng nền nhạt.</li>
+    <li>Thanh ngang rộng hết màn, có vạch chạy qua lại.</li>
+    <li>Thanh 60% dừng ở khoảng hơn nửa, đầu bo tròn, chữ "60%" không bị đẩy xuống dòng ở màn 360dp.</li>
+    <li>Bấm "Save" → "Saving..." có spinner, nút <strong>không đổi kích thước</strong> (cao 48dp cả 2 trạng thái).</li>
+    <li>"Show loading" → nền tối, hộp ở giữa. Bấm ra ngoài thì đóng.</li>
+    <li>Dark Mode: track <code>colors.light</code> vẫn thấy được trên nền tối, chữ "Loading..." màu trắng trên hộp xám.</li>
+  </ul>
+
+  <h2>4. Part B: <code>AppButton</code> có trạng thái loading</h2>
+  <p>Để mọi nút trong app đều có thể "Saving..." mà không phải viết lại <code>Button</code> như A5.</p>
+  <p>(a) Trong <code>AppButton.kt</code>, thêm tham số (có mặc định nên các nút cũ không phải sửa):</p>
+  <pre><code>loading: Boolean = false,</code></pre>
+  <p>(b) Thay phần <code>Text(text)</code> bên trong <code>Button</code> bằng đoạn <code>if (isSaving)</code> của A5, đổi
+  <code>isSaving</code> thành <code>loading</code>, <code>"Saving..."</code> thành <code>text</code>.</p>
+  <p>(c) Khi đang loading thì không cho bấm lại (tránh lưu 2 lần):
+  <code>onClick = { if (!loading) onClick() }</code>.</p>
+  <p>(d) Dùng: <code>AppButton(text = "Save", loading = isSaving, onClick = { isSaving = true })</code>.</p>
+
+  <div class="callout ask">
+  <p><strong>Thử thách (tuỳ chọn):</strong></p>
+  <ul>
+    <li><strong>Thanh chạy dần.</strong> Thêm <code>var progress by remember { mutableFloatStateOf(0.6f) }</code> và 2 nút
+    "−10%" / "+10%" đổi <code>progress</code> (giới hạn bằng <code>.coerceIn(0f, 1f)</code>). Chữ phần trăm dùng
+    <code>"${(progress * 100).toInt()}%"</code>.</li>
+    <li><strong>Chạy mượt.</strong> Bọc bằng <code>val animated by animateFloatAsState(progress)</code> rồi truyền
+    <code>progress = { animated }</code>, giống bài animation.</li>
+  </ul>
+  </div>
+
+  <h2>5. Kiểm tra nhanh</h2>
+  <div class="quiz">
+    <div class="q">1. Muốn thanh tiến trình hiện 30%, viết thế nào?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: giá trị đi từ 0 tới 1, không phải 0 tới 100. 30f sẽ bị coi là đầy (100%).">progress = { 30f }</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: 0f là trống, 1f là đầy, giống value=&quot;0.3&quot; của ion-progress-bar.">progress = { 0.3f }</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: không có tham số value, và giá trị cũng phải từ 0 tới 1.">value = 30</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">2. Chị viết <code>LinearProgressIndicator(color = colors.primary)</code> nhưng thanh chỉ dài khoảng 2/3 màn hình. Vì sao?</div>
+    <div class="options">
+      <button class="opt" data-correct="true" data-feedback="Đúng: mặc định thanh rộng 240dp. Thêm modifier = Modifier.fillMaxWidth() để rộng hết.">Thiếu Modifier.fillMaxWidth()</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: đây là kiểu chạy mãi, độ dài thanh không phụ thuộc progress.">Thiếu progress</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: padding của AppPage chỉ cách mép 24dp, không làm thanh ngắn tới vậy.">Do padding của AppPage</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+  <div class="quiz">
+    <div class="q">3. Spinner trong nút thu còn 18dp nhưng trông "mập" và đặc. Sửa gì?</div>
+    <div class="options">
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: trackColor là vòng nền phía sau, không đổi độ dày nét.">Thêm trackColor</button>
+      <button class="opt" data-correct="true" data-feedback="Đúng: nét mặc định 4dp, quá dày cho vòng 18dp. Giảm còn 2dp.">Giảm strokeWidth, ví dụ 2.dp</button>
+      <button class="opt" data-correct="false" data-feedback="Chưa đúng: StrokeCap chỉ bo hai đầu nét, nét vẫn dày như cũ.">Thêm strokeCap = StrokeCap.Round</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="callout source">
+  <p><strong>Đọc thêm (nguồn chính thức):</strong>
+  <a href="https://developer.android.com/develop/ui/compose/components/progress">Progress indicators</a>:
+  <code>CircularProgressIndicator</code>, <code>LinearProgressIndicator</code>, kiểu chạy mãi và kiểu có phần trăm.</p>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="0023-lazycolumn.html">← Bài 23</a>
+    <a href="../reference/lo-trinh-ui.html">Lộ trình →</a>
+  </div>
+</div>
+<script src="../assets/quiz.js"></script>
+<script>
+  // mockup: spinners, bars, toggle "Saving...", full-screen loading
+  document.querySelectorAll('.m-ld').forEach(phone => {
+    const scroll = phone.querySelector('.m-scroll'), full = phone.querySelector('.m-full');
+    scroll.innerHTML =
+      '<div class="m-section">Spinner</div>' +
+      '<div class="m-row"><span class="m-spin"></span><span class="m-spin sm"></span><span class="m-spin track"></span></div>' +
+      '<div class="m-section">Progress bar</div>' +
+      '<div class="m-bar indet"><i></i></div>' +
+      '<div class="m-section">Progress 60%</div>' +
+      '<div class="m-row" style="gap:9px"><div class="m-bar thick"><i style="width:60%"></i></div>' +
+      '<span class="m-pct">60%</span><span class="m-ring" style="margin-left:9px"></span></div>' +
+      '<div class="m-section">Button</div>' +
+      '<button class="m-btn save">Save</button>' +
+      '<button class="m-btn show">Show loading</button>';
+    const save = scroll.querySelector('.save');
+    let saving = false;
+    save.addEventListener('click', () => {
+      saving = !saving;
+      save.innerHTML = saving ? '<span class="m-spin on-btn"></span>Saving...' : 'Save';
+    });
+    scroll.querySelector('.show').addEventListener('click', () => full.classList.add('show'));
+    full.addEventListener('click', () => full.classList.remove('show'));
+  });
+</script>
+</body>
+</html>

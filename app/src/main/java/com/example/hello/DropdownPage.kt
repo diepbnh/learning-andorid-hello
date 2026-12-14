@@ -49,6 +49,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.example.hello.ui.components.dropdown.AppCheckboxDropdown
 import com.example.hello.ui.components.dropdown.AppDropdown
 import com.example.hello.ui.components.layout.AppNavBar
@@ -180,7 +182,7 @@ fun DropdownPage(modifier: Modifier = Modifier, navController: NavController) {
             }
 
             Text("")
-            Text("Dropdown normal:")
+            Text("Dropdown normal:", fontWeight = FontWeight.Bold, fontSize = 20.sp)
             Spacer(modifier = Modifier.height(10.dp))
 
             ComponentDropdown1()

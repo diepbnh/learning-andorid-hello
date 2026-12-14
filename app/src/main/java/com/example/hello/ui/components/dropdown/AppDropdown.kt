@@ -159,6 +159,7 @@ fun AppDropdown(
             containerColor = colors.backgroundTextField,
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier
+
                 .heightIn(max = 260.dp)
                 .layout { measurable, constraints ->
                     val cut = 8.dp.roundToPx()
@@ -209,7 +210,7 @@ fun AppDropdown(
 
                     }
                 )
-                //1 devider
+                //1 divider
 
                 if (showDivider && index < options.lastIndex) {
                     HorizontalDivider(

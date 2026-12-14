@@ -98,6 +98,12 @@ class MainActivity : ComponentActivity() {
                     composable(route = "lazy_column") {
                         LazyColumnPage(modifier = Modifier.fillMaxSize(), navController = navController)
                     }
+                    composable(route = "loading") {
+                        LoadingPage(modifier = Modifier.fillMaxSize(), navController = navController)
+                    }
+                    composable(route = "chip") {
+                        ChipPage(modifier = Modifier.fillMaxSize(), navController = navController)
+                    }
 
 
                 }

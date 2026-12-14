@@ -10,12 +10,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CardElevation
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
-import com.example.hello.ui.theme.colors
 import androidx.compose.ui.graphics.Color
 
 @Composable
@@ -25,7 +23,7 @@ fun AppAvatar(
     size: Dp = 80.dp, //default 80
     shape: Shape = CircleShape,//default circle
     borderWidth: Dp = 0.dp, //default
-    borderColor: Color = colors.white,
+    borderColor: Color = Color.Transparent,
     shadowElevation: Dp=0.dp,//default no shadow
     contentDescription: String? = "Avatar"
 ) {

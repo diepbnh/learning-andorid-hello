@@ -259,6 +259,22 @@ fun TemplatePage(modifier: Modifier = Modifier, navController: NavController) {
                         modifier = Modifier.clickable {
                             navController.navigate("lazy_column")
                         })
+                    Text(
+                        text = "Loading",
+                        textDecoration = TextDecoration.Underline,
+                        style = titleMedium,
+                        color = colors.primary,
+                        modifier = Modifier.clickable {
+                            navController.navigate("loading")
+                        })
+                    Text(
+                        text = "Chip",
+                        textDecoration = TextDecoration.Underline,
+                        style = titleMedium,
+                        color = colors.primary,
+                        modifier = Modifier.clickable {
+                            navController.navigate("chip")
+                        })
 
 
                 }
